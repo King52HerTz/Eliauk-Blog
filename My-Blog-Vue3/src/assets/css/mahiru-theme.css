@@ -1,0 +1,169 @@
+:root {
+  --mahiru-ivory: #fffdf9;
+  --mahiru-paper: #fbf8ee;
+  --mahiru-green: #78977b;
+  --mahiru-green-deep: #41634b;
+  --mahiru-green-soft: #dfeade;
+  --mahiru-pink: #e8b8c3;
+  --mahiru-pink-soft: #f7e1e6;
+  --mahiru-gold: #c9aa72;
+  --mahiru-ink: #405247;
+  --mahiru-shadow: 0 18px 45px rgb(65 99 75 / 13%);
+  --themeColor: var(--mahiru-green);
+}
+
+html {
+  background: linear-gradient(155deg, #fffdf7 0%, #eef5ec 52%, #fbf3ec 100%);
+  scrollbar-color: #8faa90 #f4f7ef;
+  scrollbar-width: thin;
+}
+
+html[data-theme="theme2"] {
+  --themeColor: #78977b;
+  --background: #f4f7ef;
+  --background1: #f4f7ef;
+  --favoriteBg: #fffdf7;
+  --fontColor: #35453b;
+  --borderColor: #78977b;
+}
+
+html[data-theme="theme2-dark"] {
+  --themeColor: #a7bda3;
+  --background: #1f2922;
+  --background1: #1f2922;
+  --favoriteBg: #243128;
+  --fontColor: #edf3e9;
+  --borderColor: #8faa90;
+}
+
+body {
+  color: var(--mahiru-ink);
+  background: transparent;
+  cursor: url("../theme/mahiru/v2/cursor-mahiru.png") 2 2, auto;
+}
+
+a,
+button,
+[role="button"],
+input[type="button"],
+input[type="submit"] {
+  cursor: url("../theme/mahiru/v2/cursor-mahiru.png") 2 2, pointer;
+}
+
+::selection {
+  color: #51434a;
+  background: #dce9da;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+.el-notification {
+  border: 1px solid rgb(120 151 123 / 42%) !important;
+  border-radius: 18px !important;
+  background: linear-gradient(135deg, rgb(255 253 247 / 98%), rgb(231 240 226 / 98%)) !important;
+  box-shadow: 0 18px 45px rgb(65 99 75 / 18%) !important;
+  backdrop-filter: blur(18px);
+}
+
+.el-notification::before {
+  content: "✿";
+  position: absolute;
+  right: 38px;
+  top: 10px;
+  color: #d9aaa8;
+  font-size: 18px;
+}
+
+.el-notification__title { color: #405348 !important; }
+.el-notification__content { color: #718176 !important; }
+
+.mahiru-dialog.el-dialog {
+  border: 1px solid rgb(120 151 123 / 38%);
+  border-radius: 22px;
+  background: linear-gradient(145deg, #fffdf8, #edf4e9);
+  box-shadow: 0 28px 70px rgb(65 99 75 / 18%);
+}
+
+::-webkit-scrollbar-track {
+  background: #f4f7ef;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid #f4f7ef;
+  border-radius: 999px;
+  background: linear-gradient(#78977b, #b6cbae);
+}
+
+.background-image-changeBg::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(255 253 247 / 18%), transparent 38%, rgb(80 113 84 / 7%)),
+    linear-gradient(180deg, rgb(255 255 255 / 5%), transparent 58%, rgb(237 245 233 / 18%));
+}
+
+.shadow-box {
+  box-shadow: var(--mahiru-shadow) !important;
+}
+
+.el-message,
+.el-notification,
+.el-dialog,
+.el-popover.el-popper {
+  border-color: rgb(120 151 123 / 48%) !important;
+  background: rgb(255 253 249 / 94%) !important;
+  box-shadow: var(--mahiru-shadow) !important;
+  backdrop-filter: blur(16px);
+}
+
+/* 外部看板娘脚本会在页面加载后注入尺寸，这里只约束显示范围，保留切换与交互。 */
+#waifu {
+  width: 220px !important;
+  height: 224px !important;
+}
+
+#waifu-canvas,
+#live2d {
+  width: 220px !important;
+  height: 220px !important;
+}
+
+#waifu-tips {
+  width: 200px !important;
+  color: #405247 !important;
+  border-color: rgb(120 151 123 / 44%) !important;
+  background: rgb(255 253 247 / 90%) !important;
+}
+
+@media screen and (max-width: 600px) {
+  #waifu {
+    width: 150px !important;
+    height: 154px !important;
+  }
+
+  #waifu-canvas,
+  #live2d {
+    width: 150px !important;
+    height: 150px !important;
+  }
+
+  #waifu-tips {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

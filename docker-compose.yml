@@ -1,0 +1,55 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: eliauk-blog-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: example_root_password
+      MYSQL_DATABASE: myblog
+      MYSQL_USER: blog_user
+      MYSQL_PASSWORD: example_blog_password
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./My-Blog-Go/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pexample_root_password"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./My-Blog-Go
+    container_name: eliauk-blog-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USER: blog_user
+      DB_PASSWORD: example_blog_password
+      DB_NAME: myblog
+      JWT_SECRET: change-this-secret-before-production
+      SERVER_PORT: "8001"
+      ENVIRONMENT: development
+      SITE_NAME: Eliauk Blog
+      SITE_URL: http://localhost:8080
+      CORS_ALLOWED_ORIGINS: http://localhost:8080,http://127.0.0.1:8080
+    ports:
+      - "8001:8001"
+
+  frontend:
+    build:
+      context: ./My-Blog-Vue3
+    container_name: eliauk-blog-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  mysql-data:

@@ -1,0 +1,127 @@
+/* 后台管理搜索区下拉框和输入框样式 */
+.header-search {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+  .el-select {
+    width: 130px;
+  }
+  .el-input {
+    width: 180px;
+    display: inline-block;
+    .el-input__wrapper {
+      width: 100%;
+    }
+  }
+}
+/* 后台管理表格样式 */
+.admin-table {
+  width: 100%;
+  font-size: 14px;
+}
+/* 后台图片样式 */
+.admin-image-thumb {
+  display: block;
+  margin: auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 2px;
+}
+.admin-title-tag {
+  width: 100%;
+  background: var(--green2);
+  border: none;
+  height: 40px;
+  line-height: 40px;
+  font-size: 16px;
+  color: var(--favoriteBg);
+  margin: 10px 0;
+}
+.admin-pagination {
+  margin: 20px 0;
+}
+.admin-switch {
+  margin: 5px;
+}
+
+/* 真昼绿色后台主题 */
+.admin-shell {
+  min-height: 100vh;
+  color: #405247;
+}
+
+.admin-shell .admin-title-tag {
+  height: 46px;
+  line-height: 46px;
+  margin: 6px 0 20px;
+  padding: 0 18px;
+  border: 1px solid rgba(120, 151, 123, 0.36);
+  border-radius: 14px;
+  color: #405247;
+  background: linear-gradient(135deg, #dfeadd, #fffaf0);
+  box-shadow: 0 10px 24px rgba(65, 99, 75, 0.08);
+}
+
+.admin-shell .admin-table,
+.admin-shell .el-table {
+  --el-table-border-color: rgba(120, 151, 123, 0.22);
+  --el-table-header-bg-color: #e6efe1;
+  --el-table-row-hover-bg-color: #f2f7ee;
+  --el-table-bg-color: rgba(255, 253, 247, 0.92);
+  --el-fill-color-lighter: #f7f9f3;
+  overflow: hidden;
+  border-radius: 16px;
+  color: #405247;
+  box-shadow: 0 14px 34px rgba(65, 99, 75, 0.09);
+}
+
+.admin-shell .el-table th.el-table__cell {
+  color: #41634b;
+  font-weight: 700;
+}
+
+.admin-shell .el-button--primary,
+.admin-shell .el-pagination.is-background .el-pager li.is-active {
+  --el-button-bg-color: #78977b;
+  --el-button-border-color: #78977b;
+  --el-button-hover-bg-color: #68856b;
+  --el-button-hover-border-color: #68856b;
+  background: #78977b;
+}
+
+.admin-shell .el-input__wrapper,
+.admin-shell .el-select__wrapper,
+.admin-shell .el-textarea__inner {
+  border-radius: 10px;
+  background: rgba(255, 253, 247, 0.94);
+  box-shadow: 0 0 0 1px rgba(120, 151, 123, 0.26) inset;
+}
+
+.admin-shell .main-container-item {
+  margin-bottom: 24px;
+  padding: 22px;
+  border: 1px solid rgba(120, 151, 123, 0.26);
+  border-radius: 20px;
+  background: rgba(255, 253, 247, 0.86);
+  box-shadow: 0 14px 36px rgba(65, 99, 75, 0.08);
+}
+
+.admin-shell .history-value {
+  color: #78977b !important;
+}
+
+.admin-pagination {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media screen and (max-width: 820px) {
+  .admin-shell .main-container-item {
+    padding: 14px;
+  }
+
+  .admin-shell .history-info {
+    flex-direction: column;
+    gap: 18px;
+  }
+}

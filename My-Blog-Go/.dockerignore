@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+!.env.example
+.air.toml
+API.md
+README.md
+.DS_Store
+server
+server-*
+*.tar.gz
+*.zip
+*.rar
+tmp/
