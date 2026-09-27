@@ -221,7 +221,11 @@ onMounted((): void => {
   changeToolbarStatus(toolbarStatus);
   getWebInfo();
   getSortInfo();
-  mobile.value = document.body.clientWidth < 600;
+  mobile.value = $common.mobile() || document.body.clientWidth <= 600;
+  if (!localStorage.getItem("desktop-background")) {
+    localStorage.setItem("desktop-background", changeBgState.value);
+  }
+  void applyDeviceBackground();
   window.addEventListener("resize", onWindowResize);
 });
 
@@ -229,12 +233,31 @@ onMounted((): void => {
 let switchBtnCheckTimer: ReturnType<typeof setTimeout> | null = null;
 const MAX_RETRY_COUNT = 50; // 最大重试次数（5秒）
 
+// 手机自动读取已启用的竖版资源，个人选择与电脑端缓存分别保存。
+const applyDeviceBackground = async (): Promise<void> => {
+  if (!mobile.value) {
+    changeBgBoxMutation(localStorage.getItem("desktop-background") || `url(${$constant.defaultBackground})`);
+    return;
+  }
+  const chosen = localStorage.getItem("mobile-background");
+  changeBgBoxMutation(chosen || `url(${$constant.defaultBackground})`);
+  if (chosen) return;
+  try {
+    const res = await api.getClientResourceList({ resourceType: "mobilePhoto", current: 1, size: 1 });
+    const path = res.list?.[0]?.path;
+    if (mobile.value && !localStorage.getItem("mobile-background") && path) {
+      changeBgBoxMutation(`url(${path})`);
+    }
+  } catch {
+    // 没有可用的手机资源时保留默认背景。
+  }
+};
+
 const onWindowResize = (): void => {
-  const docWidth = document.body.clientWidth;
-  if (docWidth < 600) {
-    mobile.value = true;
-  } else {
-    mobile.value = false;
+  const nextMobile = $common.mobile() || document.body.clientWidth <= 600;
+  if (mobile.value !== nextMobile) {
+    mobile.value = nextMobile;
+    void applyDeviceBackground();
   }
 };
 
@@ -481,6 +504,9 @@ const changeBg = (item?: string): void => {
       }
     }
   }
+  if (item) {
+    localStorage.setItem(mobile.value ? "mobile-background" : "desktop-background", changeBgState.value);
+  }
 };
 
 const defaultBtn = (): void => {
@@ -505,6 +531,8 @@ const defaultBtn = (): void => {
     );
   }
   changeBgBoxMutation(`url(${$constant.defaultBackground})`);
+  localStorage.removeItem(mobile.value ? "mobile-background" : "desktop-background");
+  void applyDeviceBackground();
 };
 
 const handleChangeBg = async (val: string, i: number): Promise<void> => {
