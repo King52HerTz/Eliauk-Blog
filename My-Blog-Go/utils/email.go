@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"crypto/tls"
 	"fmt"
+	"html"
 	"math/big"
 	"my-blog-go/config"
 	"strconv"
@@ -43,7 +44,7 @@ func SendVerificationCode(toAddress, code string) error {
 	})
 	siteName := config.AppConfig.SiteName
 	if siteName == "" {
-		siteName = "Eliauk's Blog"
+		siteName = "Eliauk 's Blog"
 	}
 	return sendEmail(toAddress, siteName+"｜邮箱验证码", content)
 }
@@ -75,7 +76,7 @@ func sendEmail(toAddress, subject, htmlContent string) error {
 	m := gomail.NewMessage()
 	displayName := cfg.SiteName
 	if displayName == "" {
-		displayName = "Eliauk's Blog"
+		displayName = "Eliauk 's Blog"
 	}
 	m.SetAddressHeader("From", cfg.EmailFrom, displayName)
 	m.SetHeader("To", toAddress)
@@ -96,27 +97,33 @@ func buildEmailContent(emailType EmailType, data map[string]string) string {
 	cfg := config.AppConfig
 	siteName := cfg.SiteName
 	if siteName == "" {
-		siteName = "Eliauk's Blog"
+		siteName = "Eliauk 's Blog"
 	}
-	wechat := cfg.BossWechat
+	siteName = html.EscapeString(siteName)
+	wechat := html.EscapeString(cfg.BossWechat)
+	escaped := make(map[string]string, len(data))
+	for key, value := range data {
+		escaped[key] = html.EscapeString(value)
+	}
+	data = escaped
 
 	// 邮件头部模板（头部图片从配置读取）
 	headerImageStyle := ""
 	if cfg.EmailHeaderImage != "" {
-		headerImageStyle = fmt.Sprintf(` background-image: url('%s'); background-size: cover;`, cfg.EmailHeaderImage)
+		headerImageStyle = fmt.Sprintf(` background-image: url('%s'); background-size: cover;`, html.EscapeString(cfg.EmailHeaderImage))
 	}
-	header := fmt.Sprintf(`<div style="margin:0;background:#f8f4f2;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif;color:#535d68">
-  <div style="max-width:680px;margin:0 auto;background:#fffdf9;border:1px solid #ead8d3;border-radius:18px;overflow:hidden;box-shadow:0 16px 40px rgba(94,72,78,.10)">
-    <div style="height:128px;%s background-color:#f6dce2;background-position:center;border-bottom:1px solid #ead8d3"></div>
-    <div style="padding:32px 38px">`, headerImageStyle)
+	header := fmt.Sprintf(`<div style="margin:0;background:#f1f6f0;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif;color:#535d68">
+  <div style="max-width:680px;margin:0 auto;background:#fffdf9;border:1px solid #d7e4d5;border-radius:18px;overflow:hidden;box-shadow:0 16px 40px rgba(94,72,78,.10)">
+    <div style="height:64px;%s background-color:#e2efdf;background-position:center;border-bottom:1px solid #d7e4d5"></div>
+    <div style="padding:24px 18px;overflow-wrap:anywhere;word-break:break-word">`, headerImageStyle)
 
 	// 邮件尾部模板
-	footer := `<div style="margin-top:28px;padding-top:18px;border-top:1px solid #eee2de;font-size:12px;line-height:1.8;color:#93878a">本邮件由系统自动发送，请勿直接回复。如非本人操作，请忽略本邮件并注意账号安全。</div>
+	footer := `<div style="margin-top:28px;padding-top:18px;border-top:1px solid #d7e4d5;font-size:12px;line-height:1.8;color:#617367">本邮件由系统自动发送，请勿直接回复。如非本人操作，请忽略本邮件并注意账号安全。</div>
     </div>
   </div>
 </div>`
 
-	footerWithContact := fmt.Sprintf(`<div style="margin-top:28px;padding-top:18px;border-top:1px solid #eee2de;font-size:12px;line-height:1.8;color:#93878a">本邮件由 %s 自动发送，请勿直接回复。如需帮助，请联系站长：%s。</div>
+	footerWithContact := fmt.Sprintf(`<div style="margin-top:28px;padding-top:18px;border-top:1px solid #d7e4d5;font-size:12px;line-height:1.8;color:#617367">本邮件由 %s 自动发送，请勿直接回复。如需帮助，请联系站长：%s。</div>
     </div>
   </div>
 </div>`, siteName, wechat)
@@ -126,27 +133,27 @@ func buildEmailContent(emailType EmailType, data map[string]string) string {
 	switch emailType {
 	case EmailTypeVerification:
 		body = fmt.Sprintf(`
-			<div style="font-size:13px;letter-spacing:2px;color:#b27785">%s</div>
+			<div style="font-size:13px;letter-spacing:2px;color:#42664b">%s</div>
 			<h1 style="margin:10px 0 12px;font-size:26px;line-height:1.45;color:#505b66">邮箱身份验证</h1>
-			<p style="margin:0;color:#756d70;font-size:15px;line-height:1.9">您好，系统收到了一次需要验证邮箱的操作。请使用下方验证码完成身份验证：</p>
-			<div style="margin:26px 0;padding:22px;text-align:center;border:1px solid #e7cbd2;border-radius:14px;background:linear-gradient(135deg,#fff8fa,#f5f9fc)">
-			  <div style="font-size:34px;font-weight:700;letter-spacing:9px;color:#a96677">%s</div>
-			  <div style="margin-top:10px;font-size:12px;color:#9a8c90">验证码 5 分钟内有效</div>
+			<p style="margin:0;color:#526658;font-size:15px;line-height:1.9">您好，系统收到了一次需要验证邮箱的操作。请使用下方验证码完成身份验证：</p>
+			<div style="margin:26px 0;padding:22px;text-align:center;border:1px solid #d7e4d5;border-radius:14px;background:linear-gradient(135deg,#f1f6f0,#f5f9fc)">
+			  <div style="font-size:34px;font-weight:700;letter-spacing:9px;color:#355b40">%s</div>
+			  <div style="margin-top:10px;font-size:12px;color:#617367">验证码 5 分钟内有效</div>
 			</div>
-			<p style="margin:0;color:#756d70;font-size:14px;line-height:1.9">请勿将验证码告知他人。若本次操作并非由您发起，可直接忽略此邮件。</p>`, siteName, data["code"])
+			<p style="margin:0;color:#526658;font-size:14px;line-height:1.9">请勿将验证码告知他人。若本次操作并非由您发起，可直接忽略此邮件。</p>`, siteName, data["code"])
 		return header + body + footer
 
 	case EmailTypeComment:
 		body = fmt.Sprintf(`
 			<div style="margin: 10px auto 20px; text-align: center">
-			  <div style="line-height: 32px; font-size: 26px; font-weight: bold; color: #000000">嘿！你在 %s 中收到一条新评论。</div>
-			  <div style="font-size: 16px; font-weight: bold; color: rgba(0, 0, 0, 0.19); margin-top: 21px">你收到来自 <abc style="color: #c5343e">%s</abc> 的评论</div>
+			  <div style="line-height: 32px; font-size: 22px; font-weight: bold; color: #000000">嘿！你在 %s 中收到一条新评论。</div>
+			  <div style="font-size: 16px; font-weight: bold; color: #617367; margin-top: 21px">你收到来自 <span style="color: #356447">%s</span> 的评论</div>
 			</div>
-			<div style="min-width: 250px; max-width: 800px; min-height: 128px; background: #f7f7f7; border-radius: 10px; padding: 32px">
+			<div style="box-sizing: border-box; width: 100%%; background: #f1f6f0; border-radius: 10px; padding: 18px">
 			  <div>
-				<div style="font-size: 18px; font-weight: bold; color: #c5343e">%s</div>
+				<div style="font-size: 18px; font-weight: bold; color: #356447">%s</div>
 				<div style="margin-top: 6px; font-size: 16px; color: #000000">
-				  <p>【%s】<abc style="color: #c5343e">%s</abc></p>
+				  <p>【%s】<span style="color: #356447">%s</span></p>
 				</div>
 			  </div>
       %s
@@ -156,14 +163,14 @@ func buildEmailContent(emailType EmailType, data map[string]string) string {
 	case EmailTypeApprove:
 		body = fmt.Sprintf(`
 			<div style="margin: 10px auto 20px; text-align: center">
-			  <div style="line-height: 32px; font-size: 26px; font-weight: bold; color: #000000">嘿！你在 %s 中收到一条文章待审核通知。</div>
-			  <div style="font-size: 16px; font-weight: bold; color: rgba(0, 0, 0, 0.19); margin-top: 21px"><abc style="color: #c5343e">%s</abc> 的文章需要你审核</div>
+			  <div style="line-height: 32px; font-size: 22px; font-weight: bold; color: #000000">嘿！你在 %s 中收到一条文章待审核通知。</div>
+			  <div style="font-size: 16px; font-weight: bold; color: #617367; margin-top: 21px"><span style="color: #356447">%s</span> 的文章需要你审核</div>
 			</div>
-			<div style="min-width: 250px; max-width: 800px; min-height: 128px; background: #f7f7f7; border-radius: 10px; padding: 32px">
+			<div style="box-sizing: border-box; width: 100%%; background: #f1f6f0; border-radius: 10px; padding: 18px">
 			  <div>
-				<div style="font-size: 18px; font-weight: bold; color: #c5343e">%s</div>
+				<div style="font-size: 18px; font-weight: bold; color: #356447">%s</div>
 				<div style="margin-top: 6px; font-size: 16px; color: #000000">
-				  <p>【%s】<abc style="color: #c5343e">%s</abc></p>
+				  <p>【%s】<span style="color: #356447">%s</span></p>
 				</div>
 			  </div>
       %s
@@ -177,7 +184,7 @@ func buildEmailContent(emailType EmailType, data map[string]string) string {
 // buildViewButton 构建"查看详情"按钮（链接地址从配置读取）
 func buildViewButton() string {
 	siteURL := config.AppConfig.SiteURL
-	return fmt.Sprintf(`<a style="width: 150px; height: 38px; background: #ef859d38; border-radius: 32px; display: flex; align-items: center; justify-content: center; text-decoration: none; margin: 40px auto 0" href="%s" target="_blank" rel="noopener">
-				<span style="color: #db214b">查看详情</span>
-  </a>`, siteURL)
+	return fmt.Sprintf(`<a style="width: 150px; height: 38px; background: #e2efdf; border-radius: 32px; display: block; text-align: center; line-height: 38px; text-decoration: none; margin: 40px auto 0" href="%s" target="_blank" rel="noopener">
+				<span style="color: #356447">查看详情</span>
+  </a>`, html.EscapeString(siteURL))
 }
