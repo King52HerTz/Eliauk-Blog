@@ -11,6 +11,7 @@
       <div class="in-up" id="loginAndRegister" :class="{ 'right-panel-active': active }">
         <div class="form-container sign-up-container">
           <div class="myCenter">
+            <p class="login-brand">Eliauk 's Blog</p>
             <h1>注册</h1>
             <el-input v-model="username" type="text" maxlength="30" placeholder="用户名" />
             <el-input v-model="password" type="password" maxlength="30" placeholder="密码" show-password />
@@ -20,10 +21,12 @@
               >获取验证码</a
             >
             <button @click="register()">注册</button>
+            <a class="mobile-auth-switch" href="#" @click.prevent="signIn()">已有帐号？登录</a>
           </div>
         </div>
         <div class="form-container sign-in-container">
           <div class="sign-in-content myCenter">
+            <p class="login-brand">Eliauk 's Blog</p>
             <h1>登录</h1>
             <el-input v-model="account" type="text" placeholder="用户名/邮箱" />
             <el-input
@@ -35,6 +38,7 @@
             />
             <a href="javascript:;" @click="changeDialog('找回密码')">忘记密码？</a>
             <button @click="login()">登录</button>
+            <a class="mobile-auth-switch" href="#" @click.prevent="signUp()">没有帐号？注册</a>
           </div>
         </div>
         <div class="overlay-container">
@@ -729,7 +733,7 @@ const clearDialog = (): void => {
       button {
         border-radius: 2rem;
         border: none;
-        background: var(--lightRed);
+        background: #426b4c;
         color: var(--white);
         font-size: 16px;
         font-weight: bold;
@@ -823,7 +827,7 @@ const clearDialog = (): void => {
         transition: all 0.5s ease-in-out;
 
         .overlay {
-          background: var(--gradualRed);
+          background: linear-gradient(135deg, #426b4c, #78977b);
           color: var(--white);
           position: relative;
           left: -100%;
@@ -987,6 +991,42 @@ const clearDialog = (): void => {
         }
       }
     }
+  }
+}
+
+.mobile-auth-switch { display: none; }
+.login-brand { color: #426b4c; }
+@media screen and (max-width: 600px) {
+  .user-container-warp .in-up-container {
+    min-height: 100svh;
+    height: auto;
+    padding: 86px 12px 24px;
+    .in-up {
+      width: 100%;
+      margin: 0;
+      min-height: 500px;
+      .overlay-container { display: none; }
+      .form-container.sign-in-container,
+      .form-container.sign-up-container {
+        width: 100%;
+        transform: none;
+        .el-input { width: 100%; }
+      }
+      .sign-up-container { visibility: hidden; pointer-events: none; }
+      &.right-panel-active {
+        .sign-in-container { visibility: hidden; pointer-events: none; transform: none; }
+        .sign-up-container.form-container { visibility: visible; pointer-events: auto; transform: none; }
+      }
+      .mobile-auth-switch { display: block; color: #426b4c; margin: 14px 0 0; }
+      .login-brand { margin: 0 0 12px; }
+    }
+  }
+  .user-container-warp .user-container .user-info {
+    width: calc(100% - 24px);
+    .user-left { padding: 14px; min-width: 0; }
+    .user-left-content { width: 100%; }
+    .user-title { flex-shrink: 0; font-size: 12px; }
+    .user-content { min-width: 0; flex: 1; }
   }
 }
 </style>

@@ -560,7 +560,7 @@ const edit = (): void => {
 </script>
 <style lang="scss">
 #main-container {
-  min-width: 350px;
+  min-width: 0;
 }
 
 /* 导航栏 */

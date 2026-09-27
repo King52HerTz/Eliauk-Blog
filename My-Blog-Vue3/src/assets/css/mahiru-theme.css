@@ -167,3 +167,11 @@ input[type="submit"] {
     transition-duration: 0.01ms !important;
   }
 }
+/* 窄屏弹窗和内容保留可用宽度，长链接与代码不撑开页面。 */
+@media screen and (max-width: 600px) {
+  .el-dialog { max-width: calc(100vw - 24px); width: calc(100vw - 24px); }
+  .el-dialog__body { padding: 16px; overflow-wrap: anywhere; }
+  .background-image { width: 100%; height: 100svh; }
+  .markdown-body pre { max-width: 100%; overflow-x: auto; }
+  .markdown-body img { max-width: 100%; height: auto; }
+}

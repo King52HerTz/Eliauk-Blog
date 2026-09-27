@@ -24,6 +24,7 @@
         >
         <el-button type="danger" @click="clearSearch()">清除参数</el-button>
       </div>
+      <p class="wallpaper-help" v-if="pagination.resourceType === 'mobilePhoto'">上传竖版图片后，可在前台「换背景 → 适配移动端背景」中选择。</p>
       <el-table :data="resources" border class="admin-table" header-cell-class-name="table-header">
         <el-table-column prop="id" label="ID" width="55" align="center" />
         <el-table-column prop="userId" label="用户ID" align="center" />
@@ -100,7 +101,7 @@
     <el-dialog
       title="图片"
       v-model="resourceDialog"
-      width="50%"
+      width="min(680px, 94vw)"
       :append-to-body="true"
       @close="close"
       destroy-on-close
@@ -153,14 +154,14 @@ const resourceTypes: Ref<ResourceTypeOption[]> = ref([
   { label: "用户头像", value: "userAvatar" },
   { label: "文章封面", value: "articleCover" },
   { label: "文章图片", value: "articlePicture" },
-  { label: "PC背景图片", value: "webBackgroundImage" },
+  { label: "电脑端壁纸（横图）", value: "webBackgroundImage" },
   { label: "随机头像", value: "randomAvatar" },
   { label: "其他图片", value: "otherPhoto" },
   { label: "评论图片", value: "commentPicture" },
   { label: "Love.Cover", value: "love/bgCover" },
   { label: "Love.Man", value: "love/manCover" },
   { label: "Love.Woman", value: "love/womanCover" },
-  { label: "Mobile背景图片", value: "mobilePhoto" },
+  { label: "移动端壁纸（竖图）", value: "mobilePhoto" },
   { label: "友链头像", value: "friendAvatar" },
   { label: "友链封面", value: "friendUrl" },
   { label: "音乐封面", value: "funny" },

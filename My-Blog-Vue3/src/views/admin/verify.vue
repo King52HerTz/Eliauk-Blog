@@ -17,7 +17,7 @@
         </div>
       </div>
       <div class="form-wrapper transformCenter">
-        <h1>博客后台管理</h1>
+        <h1>Eliauk 's Blog</h1>
         <p class="form-subtitle">请输入管理员账号，进入内容管理空间。</p>
         <input type="text" class="inputs user" v-model="account" placeholder="请输入账号" />
         <div class="password-field">
