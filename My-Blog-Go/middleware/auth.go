@@ -132,6 +132,7 @@ func OptionalAuthMiddleware() gin.HandlerFunc {
 		c.Set(ContextKeyUser, user)
 		c.Set(ContextKeyClient, client)
 		c.Set(ContextKeyClaims, claims)
+		refreshTokenIfNeeded(c, claims)
 
 		c.Next()
 	}

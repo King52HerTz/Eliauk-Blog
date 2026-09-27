@@ -223,38 +223,15 @@ axios.interceptors.response.use(
     endLoading();
     const { code, msg } = response.data || {};
 
-    // 处理 Token 自动刷新
+    // 依据原请求的 token 更新账号，避免页面切换和迟到响应影响其他会话。
     const newToken = response.headers["x-new-token"] as string | undefined;
-    if (newToken) {
-      const mainStore = getStore();
-      const isAdmin = isAdminPage();
-      if (isAdmin && mainStore.currentAdmin?.accessToken) {
-        mainStore.loadCurrentAdmin({
-          ...mainStore.currentAdmin,
-          accessToken: newToken,
-        });
-        console.log("🔄 Token 已自动刷新（管理员）");
-      } else if (mainStore.currentUser?.accessToken) {
-        mainStore.loadCurrentUser({
-          ...mainStore.currentUser,
-          accessToken: newToken,
-        });
-        console.log("🔄 Token 已自动刷新（用户）");
-      }
-    }
+    if (newToken) updateRequestSession(response.config, newToken);
 
     // code === 0 表示成功
     if (code !== undefined && code !== 0) {
       // 需要重新登录
       if (code === 300 || code === 401) {
-        const mainStore = getStore();
-        if (isAdminPage()) {
-          mainStore.loadCurrentAdmin(null);
-          navigateTo("/verifyLogin");
-        } else {
-          mainStore.loadCurrentUser(null);
-          navigateTo("/user");
-        }
+        updateRequestSession(response.config);
       }
       return Promise.reject(new Error(msg || "请求失败"));
     }
@@ -272,14 +249,7 @@ axios.interceptors.response.use(
 
     switch (status) {
       case 401: {
-        const mainStore = getStore();
-        if (isAdminPage()) {
-          mainStore.loadCurrentAdmin(null);
-          navigateTo("/verifyLogin");
-        } else {
-          mainStore.loadCurrentUser(null);
-          navigateTo("/user");
-        }
+        updateRequestSession(error.response.config);
         return Promise.reject(new Error(msg || "请先登录"));
       }
       case 403:
@@ -294,10 +264,29 @@ axios.interceptors.response.use(
   }
 );
 
+const updateRequestSession = (config: InternalAxiosRequestConfig, newToken?: string): void => {
+  const authorization = String(config.headers.Authorization || "");
+  const token = authorization.replace(/^(Token|Bearer) /i, "");
+  if (!token) return;
+  const mainStore = getStore();
+  if (mainStore.currentAdmin?.accessToken === token) {
+    mainStore.loadCurrentAdmin(newToken ? { ...mainStore.currentAdmin, accessToken: newToken } : null);
+    if (!newToken && isAdminPage()) navigateTo("/verifyLogin");
+  }
+  if (mainStore.currentUser?.accessToken === token) {
+    mainStore.loadCurrentUser(newToken ? { ...mainStore.currentUser, accessToken: newToken } : null);
+    if (!newToken && !isAdminPage()) navigateTo("/user");
+  }
+};
+
 /**
  * 判断当前是否在后台管理页面
  */
 const isAdminPage = (): boolean => {
+  if (routerInstance) {
+    const route = routerInstance.currentRoute.value;
+    return route.path === "/verifyLogin" || route.matched.some((record) => record.meta.requiresAuth);
+  }
   const pathname = window.location.pathname;
   const adminPaths = [
     "/backendMain",
