@@ -74,6 +74,16 @@
                     <span class="category_button_text">ClassPush</span>
                   </a>
                 </div>
+                <div class="category_item dahei">
+                  <a href="https://dahei-ai-pusher.pages.dev/" class="category_button" target="_blank" rel="noopener noreferrer">
+                    <span class="category_button_text">大黑AI速报</span>
+                  </a>
+                </div>
+                <div class="category_item monet">
+                  <a href="https://monet-garden-3e8.pages.dev/" class="category_button" target="_blank" rel="noopener noreferrer">
+                    <span class="category_button_text">莫奈花园</span>
+                  </a>
+                </div>
               </div>
               <div
                 v-for="(article, index) in recommendArticles"
@@ -474,7 +484,7 @@ const scrollTo = (): void => {
             .category_item {
               background: linear-gradient(to right, var(--blue24), var(--blue11));
               overflow: hidden;
-              height: 48%;
+              height: 22%;
               border-radius: 12px;
               transition: all 1s;
 
@@ -487,6 +497,14 @@ const scrollTo = (): void => {
                 background: linear-gradient(to right, var(--blue22), var(--blue12));
               }
 
+              &.dahei {
+                background: linear-gradient(to right, #7775a6, #b3a9d7);
+              }
+
+              &.monet {
+                background: linear-gradient(to right, #779678, #a4c8a5);
+              }
+
               .category_button {
                 text-decoration: none;
                 height: 100%;
@@ -494,9 +512,9 @@ const scrollTo = (): void => {
                 border-radius: 12px;
                 display: inline-block;
                 text-align: left;
-                line-height: 4em;
+                line-height: 41px;
                 font-weight: 800;
-                font-size: 20px;
+                font-size: 18px;
                 color: var(--white);
                 overflow: hidden;
 
