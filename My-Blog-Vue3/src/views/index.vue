@@ -84,13 +84,19 @@
                     <span class="category_button_text">莫奈花园</span>
                   </a>
                 </div>
+                <div class="category_item folia">
+                  <a href="https://folia.eliauk312.top/" class="category_button" target="_blank" rel="noopener noreferrer">
+                    <span class="category_button_text">Folia 音乐站</span>
+                  </a>
+                </div>
               </div>
-              <div
-                v-for="(article, index) in recommendArticles"
-                :key="index"
-                @click="router.push({ path: '/article', query: { id: article.id } })"
-                class="page"
-              >
+              <div class="cards_row">
+                <div
+                  v-for="(article, index) in recommendArticles"
+                  :key="index"
+                  @click="router.push({ path: '/article', query: { id: article.id } })"
+                  class="page"
+                >
                 <div class="post_cover">
                   <a href="javascript:;">
                     <img :src="article.articleCover || ''" />
@@ -98,6 +104,7 @@
                 </div>
                 <div class="post_info">
                   <span class="article-title">{{ article.articleTitle }}</span>
+                </div>
                 </div>
               </div>
             </div>
@@ -469,22 +476,23 @@ const scrollTo = (): void => {
           max-width: 1080px;
           margin: 20px auto 40px;
           display: flex;
-          overflow-x: auto;
-          overflow-y: hidden;
+          flex-direction: column;
 
           .category_group {
             border-radius: 12px;
-            flex-shrink: 0;
             display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            width: 200px;
-            height: 186px;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 10px;
+            width: 100%;
+            height: auto;
+            margin-bottom: 12px;
 
             .category_item {
               background: linear-gradient(to right, var(--blue24), var(--blue11));
               overflow: hidden;
-              height: 22%;
+              height: 41px;
+              width: auto;
               border-radius: 12px;
               transition: all 1s;
 
@@ -503,6 +511,10 @@ const scrollTo = (): void => {
 
               &.monet {
                 background: linear-gradient(to right, #779678, #a4c8a5);
+              }
+
+              &.folia {
+                background: linear-gradient(to right, #7c6bb0, #b7a5dd);
               }
 
               .category_button {
@@ -549,6 +561,18 @@ const scrollTo = (): void => {
                   border-radius: 0px 0px 12px 12px;
                 }
               }
+            }
+          }
+
+          .cards_row {
+            display: flex;
+            overflow-x: auto;
+            overflow-y: hidden;
+            border-radius: 12px;
+            padding-bottom: 4px;
+
+            .page:first-child {
+              margin-left: 0;
             }
           }
 
