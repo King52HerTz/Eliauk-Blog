@@ -25,7 +25,23 @@ export function saveGardenStatus(params: SaveGardenStatusParams): Promise<Garden
   );
 }
 
+export function getGardenVisibility(): Promise<{ visible: boolean }> {
+  return apiWrapper(
+    () => http.post<{ visible: boolean }>(`${constant.baseURL}/admin/garden/visibility/get`, {}),
+    "读取庭院展示设置失败"
+  );
+}
+
+export function saveGardenVisibility(visible: boolean): Promise<{ visible: boolean }> {
+  return apiWrapper(
+    () => http.post<{ visible: boolean }>(`${constant.baseURL}/admin/garden/visibility/save`, { visible }),
+    "保存庭院展示设置失败"
+  );
+}
+
 export default {
+  getGardenVisibility,
+  saveGardenVisibility,
   getTodayGardenStatus,
   getAdminGardenStatus,
   saveGardenStatus,

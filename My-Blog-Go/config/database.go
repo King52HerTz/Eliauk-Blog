@@ -68,6 +68,7 @@ func runSafeMigrations() {
 		&models.MomentLike{},
 		&models.MomentComment{},
 		&models.GardenStatus{},
+		&models.GardenVisibility{},
 	); err != nil {
 		log.Fatal("业务数据表迁移失败:", err)
 	}

@@ -1,5 +1,5 @@
 <template>
-  <section class="today-garden" aria-labelledby="today-garden-title">
+  <section v-if="status" class="today-garden" aria-labelledby="today-garden-title">
     <div class="garden-copy">
       <div class="garden-heading">
         <div>
@@ -55,21 +55,7 @@ import type { GardenStatus } from "@/types";
 import todayGardenArt from "@/assets/theme/mahiru/v8/today-garden.webp";
 
 const now = new Date();
-const localDate = [
-  now.getFullYear(),
-  String(now.getMonth() + 1).padStart(2, "0"),
-  String(now.getDate()).padStart(2, "0"),
-].join("-");
-
-const status = ref<GardenStatus>({
-  statusDate: localDate,
-  mood: "平静",
-  weather: "夏日晴",
-  doing: "整理博客，也在准备大三的暑假计划",
-  music: "午后与风",
-  quote: "慢一点也没关系，今天也在认真生活。",
-  published: true,
-});
+const status = ref<GardenStatus | null>(null);
 
 const parseDate = (value: string): Date => {
   const plainDate = value?.slice(0, 10);
@@ -83,11 +69,11 @@ const displayDate = computed(() =>
     month: "long",
     day: "numeric",
     weekday: "long",
-  }).format(parseDate(status.value.statusDate))
+  }).format(parseDate(status.value?.statusDate || ""))
 );
 
 const displayUpdateTime = computed(() => {
-  if (!status.value.updateTime) return "";
+  if (!status.value?.updateTime) return "";
   const date = new Date(status.value.updateTime);
   if (Number.isNaN(date.getTime())) return "";
   return new Intl.DateTimeFormat("zh-CN", {
@@ -99,10 +85,9 @@ const displayUpdateTime = computed(() => {
 
 onMounted(async () => {
   try {
-    const latest = await api.getTodayGardenStatus();
-    if (latest) status.value = latest;
+    status.value = await api.getTodayGardenStatus();
   } catch {
-    // 接口未部署或暂时不可用时保留温和的默认状态。
+    // 读取失败时隐藏庭院。
   }
 });
 </script>

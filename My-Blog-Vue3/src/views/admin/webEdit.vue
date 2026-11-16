@@ -6,7 +6,7 @@
         <div>
           <span class="garden-editor-kicker">TODAY'S GARDEN</span>
           <h2>今日庭院</h2>
-          <p>记录当天的心情与近况，首页会展示最近一条已发布的内容。</p>
+          <p>开启首页展示后，访客可看到最近一条已发布的记录。</p>
         </div>
         <svg class="garden-editor-leaf" viewBox="0 0 64 64" aria-hidden="true">
           <path d="M50 12C31 13 17 21 14 38c12 3 28-1 36-26Z" />
@@ -15,6 +15,18 @@
       </div>
 
       <el-form :model="gardenForm" label-width="88px" class="garden-editor-form">
+        <el-form-item label="首页展示" class="garden-visibility">
+          <el-switch
+            :model-value="gardenVisible === true"
+            :disabled="gardenVisible === null"
+            :loading="gardenVisibilitySaving"
+            aria-label="在首页展示今日庭院"
+            @change="changeGardenVisibility"
+          />
+          <span class="garden-visibility-note">
+            {{ gardenVisible === null ? "未读取到展示状态" : gardenVisible ? "公开展示中" : "已隐藏" }}
+          </span>
+        </el-form-item>
         <div class="garden-editor-grid">
           <el-form-item label="记录日期">
             <el-date-picker
@@ -25,7 +37,7 @@
               @change="loadGardenStatus"
             />
           </el-form-item>
-          <el-form-item label="公开展示">
+          <el-form-item label="本条记录">
             <el-switch v-model="gardenForm.published" active-text="已发布" inactive-text="草稿" />
           </el-form-item>
           <el-form-item label="今日心情">
@@ -370,6 +382,8 @@ const gardenForm: Ref<SaveGardenStatusParams> = ref({
 });
 const gardenLoading = ref(false);
 const gardenSaving = ref(false);
+const gardenVisible = ref<boolean | null>(null);
+const gardenVisibilitySaving = ref(false);
 
 interface WebInfoForm {
   id?: number;
@@ -455,7 +469,28 @@ const rules: Ref<FormRules<WebInfoForm>> = ref({
 onMounted(() => {
   getWebInfo();
   loadGardenStatus();
+  loadGardenVisibility();
 });
+
+const loadGardenVisibility = async (): Promise<void> => {
+  try {
+    gardenVisible.value = (await api.getGardenVisibility()).visible;
+  } catch {
+    /* API 层已给出提示 */
+  }
+};
+
+const changeGardenVisibility = async (visible: boolean): Promise<void> => {
+  gardenVisibilitySaving.value = true;
+  try {
+    gardenVisible.value = (await api.saveGardenVisibility(visible)).visible;
+    notifySuccess(gardenVisible.value ? "首页已开启庭院展示。" : "首页已隐藏今日庭院。");
+  } catch {
+    /* 保留上次确认的展示状态 */
+  } finally {
+    gardenVisibilitySaving.value = false;
+  }
+};
 
 const applyGardenStatus = (status: GardenStatus): void => {
   gardenForm.value = {
@@ -502,7 +537,7 @@ const submitGardenStatus = async (): Promise<void> => {
       quote: form.quote.trim(),
     });
     applyGardenStatus(saved);
-    notifySuccess(form.published ? "今日庭院已经在首页开放。" : "庭院状态已保存为草稿。");
+    notifySuccess(saved.published ? "庭院记录已保存为已发布。" : "庭院状态已保存为草稿。");
   } catch {
     /* API 层已给出提示 */
   } finally {
@@ -810,6 +845,10 @@ const updateWebInfo = (value: UpdateWebInfoParams | WebInfoForm): void => {
   z-index: 1;
 }
 
+.garden-visibility-note {
+  margin-inline-start: 12px;
+}
+
 .garden-editor-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -836,6 +875,14 @@ const updateWebInfo = (value: UpdateWebInfoParams | WebInfoForm): void => {
 @media (max-width: 720px) {
   .garden-editor {
     padding: 22px 16px;
+  }
+
+  .garden-visibility {
+    flex-direction: column;
+
+    :deep(.el-form-item__label) {
+      justify-content: flex-start;
+    }
   }
 
   .garden-editor-grid {

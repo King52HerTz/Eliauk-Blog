@@ -10,6 +10,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type GardenStatusRequest struct {
@@ -26,10 +27,45 @@ type SaveGardenStatusRequest struct {
 	Published  *bool  `json:"published"`
 }
 
-// GetLatestGardenStatus 返回最近一条已发布的庭院状态。
+const gardenVisibilityID = 1
+
+func GetGardenVisibility(c *gin.Context) {
+	var setting models.GardenVisibility
+	err := config.DB.First(&setting, gardenVisibilityID).Error
+	if err != nil && err != gorm.ErrRecordNotFound {
+		response.Failure(c, "读取庭院展示设置失败")
+		return
+	}
+	response.Success(c, gin.H{"visible": setting.Visible})
+}
+
+func SaveGardenVisibility(c *gin.Context) {
+	var req struct {
+		Visible *bool `json:"visible" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Failure(c, "请指定是否展示今日庭院")
+		return
+	}
+	setting := models.GardenVisibility{ID: gardenVisibilityID, Visible: *req.Visible}
+	err := config.DB.Clauses(clause.OnConflict{
+		Columns:   []clause.Column{{Name: "id"}},
+		DoUpdates: clause.AssignmentColumns([]string{"visible"}),
+	}).Create(&setting).Error
+	if err != nil {
+		response.Failure(c, "保存庭院展示设置失败")
+		return
+	}
+	response.Success(c, gin.H{"visible": setting.Visible})
+}
+
+// GetLatestGardenStatus 仅在庭院开启时返回最近一条已发布的庭院状态。
 func GetLatestGardenStatus(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
 	var status models.GardenStatus
-	err := config.DB.Where("published = ?", true).
+	visible := config.DB.Model(&models.GardenVisibility{}).
+		Select("id").Where("id = ? AND visible = ?", gardenVisibilityID, true)
+	err := config.DB.Where("published = ? AND EXISTS (?)", true, visible).
 		Order("status_date DESC, update_time DESC").
 		First(&status).Error
 	if err == gorm.ErrRecordNotFound {

@@ -131,6 +131,8 @@ func SetupRoutes(r *gin.Engine) {
 			admin.POST("/admin/webInfo/updateAdminWebInfo", handlers.UpdateWebInfo) // 更新网站信息
 			admin.POST("/admin/garden/get", handlers.GetAdminGardenStatus)          // 获取指定日期庭院状态
 			admin.POST("/admin/garden/save", handlers.SaveGardenStatus)             // 保存庭院状态
+			admin.POST("/admin/garden/visibility/get", handlers.GetGardenVisibility)
+			admin.POST("/admin/garden/visibility/save", handlers.SaveGardenVisibility)
 
 			// 用户管理
 			admin.POST("/admin/user/updateAttribute", handlers.UpdateUserAttribute) // 修改用户属性（status/admire/type）

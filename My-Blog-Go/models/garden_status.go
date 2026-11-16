@@ -19,3 +19,13 @@ type GardenStatus struct {
 func (GardenStatus) TableName() string {
 	return "garden_status"
 }
+
+// GardenVisibility 控制整个庭院是否公开，独立于每条记录的发布状态。
+type GardenVisibility struct {
+	ID      uint `gorm:"primaryKey;autoIncrement:false"`
+	Visible bool `gorm:"not null"`
+}
+
+func (GardenVisibility) TableName() string {
+	return "garden_visibility"
+}
