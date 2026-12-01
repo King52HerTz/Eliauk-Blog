@@ -79,56 +79,101 @@
 
           <!-- 添加友链 -->
           <div class="friend-envelope-column">
-            <div class="envelope-column-header">
-              <div>
-                <span class="self-card-badge">留下你的网站</span>
-                <h3>把你的小站写进这封来信</h3>
-              </div>
-              <p>保留现有登录校验，提交后仍会进入站长审核流程。</p>
-            </div>
-            <button v-if="!letterOpen" type="button" class="matched-envelope closed-envelope" @click="letterOpen = true">
-              <img :src="friendEnvelopeClosed" alt="真昼主题友链申请信封" />
-              <span>轻触信封，写下友链申请</span>
-            </button>
-            <div v-else class="matched-envelope open-envelope">
-              <img class="open-envelope-art" :src="friendEnvelope" alt="打开的真昼主题友链信封" />
-              <img class="open-envelope-front" :src="friendEnvelope" alt="" aria-hidden="true" />
-              <button type="button" class="close-letter" aria-label="收起申请信" @click="letterOpen = false">×</button>
-              <div class="envelope-content">
-                <div class="letter-heading">
-                  <h3>有朋自远方来</h3>
-                  <p>请把你的小站信息写进这封信里</p>
+            <h3 class="friend-envelope-title">把你的小站写进这封来信</h3>
+            <div
+              class="friend-mail"
+              :class="{ 'is-open': letterOpen }"
+              @keydown.esc="letterOpen && closeLetter()"
+            >
+              <div class="mail-stationery">
+                <div class="mail-drawer" :inert="!letterOpen">
+                  <div class="mail-drawer-window">
+                    <div id="friend-application-letter" class="mail-paper">
+                      <div class="mail-heading">
+                        <h4 ref="letterHeading" tabindex="-1">有朋自远方来</h4>
+                        <button
+                          type="button"
+                          class="mail-close"
+                          aria-label="收起申请信"
+                          @click.stop="closeLetter"
+                        >
+                          ×
+                        </button>
+                      </div>
+                      <form class="mail-form" @submit.prevent="submitFriend">
+                        <label class="mail-field">
+                          <span>名称</span>
+                          <el-input
+                            maxlength="30"
+                            v-model="friend.title"
+                            placeholder="你的博客名称"
+                          />
+                        </label>
+                        <label class="mail-field">
+                          <span>简介</span>
+                          <el-input
+                            maxlength="120"
+                            v-model="friend.introduction"
+                            placeholder="一句话介绍你的小站"
+                          />
+                        </label>
+                        <div class="mail-field-grid">
+                          <label class="mail-field">
+                            <span>封面</span>
+                            <el-input
+                              maxlength="200"
+                              v-model="friend.cover"
+                              placeholder="https://…"
+                            />
+                          </label>
+                          <label class="mail-field">
+                            <span>头像</span>
+                            <el-input
+                              maxlength="200"
+                              v-model="friend.friendAvatar"
+                              placeholder="https://…"
+                            />
+                          </label>
+                        </div>
+                        <label class="mail-field">
+                          <span>网址</span>
+                          <el-input
+                            maxlength="200"
+                            v-model="friend.url"
+                            placeholder="https://example.com"
+                          />
+                        </label>
+                        <div class="mail-actions">
+                          <small>网址请以 http:// 或 https:// 开头</small>
+                          <button type="submit" class="mail-submit">提交申请</button>
+                        </div>
+                      </form>
+                      <img class="mail-strip" :src="friendStrip" alt="" />
+                      <button type="button" class="mail-status" @click="goToApplicationStatus">
+                        查看审核状态
+                      </button>
+                    </div>
+                  </div>
                 </div>
-                <form class="friend-letter-form" @submit.prevent="submitFriend">
-                  <label class="letter-field">
-                    <span>名称</span>
-                    <el-input maxlength="30" v-model="friend.title" placeholder="你的博客名称" />
-                  </label>
-                  <label class="letter-field">
-                    <span>简介</span>
-                    <el-input maxlength="120" v-model="friend.introduction" placeholder="一句话介绍你的小站" />
-                  </label>
-                  <div class="letter-field-grid">
-                    <label class="letter-field">
-                      <span>封面</span>
-                      <el-input maxlength="200" v-model="friend.cover" placeholder="https://…" />
-                    </label>
-                    <label class="letter-field">
-                      <span>头像</span>
-                      <el-input maxlength="200" v-model="friend.friendAvatar" placeholder="https://…" />
-                    </label>
+                <div class="mail-envelope">
+                  <div class="mail-back" aria-hidden="true"></div>
+                  <div class="mail-flap" aria-hidden="true">
+                    <div class="mail-flap-face"></div>
+                    <div class="mail-flap-face mail-flap-lining"></div>
                   </div>
-                  <label class="letter-field">
-                    <span>网址</span>
-                    <el-input maxlength="200" v-model="friend.url" placeholder="https://example.com" />
-                  </label>
-                  <div class="letter-submit-row">
-                    <small>请填写以 http 或 https 开头的有效地址</small>
-                    <button type="submit" class="letter-submit">提交申请</button>
-                  </div>
-                </form>
-                <img class="friend-mahiru-strip" :src="friendStrip" alt="真昼与樱花透明装饰条" />
-                <button type="button" class="status-jump status-jump-after-strip" @click="goToApplicationStatus">查看审核状态</button>
+                  <div class="mail-pocket" aria-hidden="true"></div>
+                  <span class="mail-seal" aria-hidden="true">❀</span>
+                  <button
+                    ref="letterTrigger"
+                    type="button"
+                    class="mail-open"
+                    aria-controls="friend-application-letter"
+                    :aria-expanded="letterOpen"
+                    @click.stop="openLetter"
+                  >
+                    <span>拆开信封，写下友链申请</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -169,14 +214,21 @@
 <script setup lang="ts">
 import { notifySuccess, notifyWarning } from "@/utils/notify";
 import api from "@/api";
-import { ref, onMounted, defineAsyncComponent, computed, watch, type Ref, type ComputedRef } from "vue";
+import {
+  ref,
+  onMounted,
+  defineAsyncComponent,
+  computed,
+  watch,
+  nextTick,
+  type Ref,
+  type ComputedRef,
+} from "vue";
 import { useStore } from "@/stores";
 import { useRouter } from "vue-router";
 import { useFormValidation } from "@/composables/useFormValidation";
 import type { ResourcePath, GetResourcePathListParams, SaveResourcePathParams } from "@/types";
 import friendHero from "@/assets/theme/mahiru/v3/friend-hero.webp";
-import friendEnvelope from "@/assets/theme/mahiru/v5/friend-envelope-open.webp";
-import friendEnvelopeClosed from "@/assets/theme/mahiru/v5/friend-envelope-closed.webp";
 import friendStrip from "@/assets/theme/mahiru/v7/friend-strip-transparent.png";
 import friendExchangeNote from "@/assets/theme/mahiru/v14/friend-exchange-note.webp";
 
@@ -224,6 +276,8 @@ const pagination: Ref<PaginationParams> = ref({
 const friendList: Ref<ResourcePath[]> = ref([]);
 const myApplications: Ref<ResourcePath[]> = ref([]);
 const letterOpen = ref(false);
+const letterHeading = ref<HTMLHeadingElement | null>(null);
+const letterTrigger = ref<HTMLButtonElement | null>(null);
 // 感谢友链列表（请替换为你自己的友链）
 const thanksFriendList: Ref<ResourcePath[]> = ref([]);
 const friend: Ref<FriendForm> = ref({
@@ -282,6 +336,19 @@ const copyAllFriendInfo = async (): Promise<void> => {
   await copyText(allInfo, "本站友链信息已全部复制");
 };
 
+const openLetter = async (): Promise<void> => {
+  letterOpen.value = true;
+  await nextTick();
+  letterHeading.value?.focus({ preventScroll: true });
+};
+
+const closeLetter = async (): Promise<void> => {
+  if (!letterOpen.value) return;
+  letterOpen.value = false;
+  await nextTick();
+  letterTrigger.value?.focus({ preventScroll: true });
+};
+
 const submitFriend = async (): Promise<void> => {
   if (!currentUser.value?.accessToken) {
     notifyWarning("先登录，再把你的小站递给我呀~");
@@ -322,7 +389,7 @@ const submitFriend = async (): Promise<void> => {
       url: "",
       type: "friendUrl",
     };
-    letterOpen.value = false;
+    await closeLetter();
     notifySuccess("提交成功，待管理员审核！");
     await getMyApplications();
   } catch {
@@ -953,132 +1020,12 @@ const getFriends = async (): Promise<void> => {
   margin-top: 34px;
 }
 
-.friend-info-column,
-.friend-envelope-column {
+.friend-info-column {
   min-width: 0;
 }
 
-.friend-envelope-column {
-  position: relative;
-  padding-top: 4px;
-  width: min(530px, 100%);
-  justify-self: center;
-}
-
-.matched-envelope {
-  position: relative;
-  width: 100%;
-  border: 0;
-  padding: 0;
-  color: #405247;
-  background: transparent;
-}
-
-.closed-envelope {
-  cursor: pointer;
-  transition: transform .25s ease, filter .25s ease;
-
-  &:hover {
-    transform: translateY(-7px);
-    filter: drop-shadow(0 20px 28px rgb(65 99 75 / 18%));
-  }
-
-  img { display: block; width: 100%; border-radius: 25px; }
-
-  span {
-    position: absolute;
-    left: 50%;
-    bottom: 9%;
-    transform: translateX(-50%);
-    white-space: nowrap;
-    padding: 8px 16px;
-    border-radius: 999px;
-    color: #49604f;
-    background: rgb(255 253 247 / 82%);
-    box-shadow: 0 8px 20px rgb(65 99 75 / 10%);
-    font-family: "STKaiti", "KaiTi", serif;
-  }
-}
-
-.open-envelope {
-  aspect-ratio: 4 / 3;
-  min-height: 0;
-  overflow: hidden;
-  border-radius: 25px;
-  background: #fffdf7;
-  box-shadow: 0 22px 55px rgb(65 99 75 / 16%);
-
-  .open-envelope-art {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .close-letter {
-    position: absolute;
-    z-index: 4;
-    top: 18px;
-    right: 18px;
-    width: 34px;
-    height: 34px;
-    border: 1px solid rgb(120 151 123 / 42%);
-    border-radius: 50%;
-    color: #506a57;
-    background: rgb(255 253 247 / 86%);
-    cursor: pointer;
-    font-size: 22px;
-  }
-
-  .envelope-content {
-    position: absolute;
-    z-index: 2;
-    top: 19%;
-    left: 15%;
-    width: 70%;
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
-
-  .letter-heading {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 8px;
-  }
-
-  .letter-heading span {
-    color: #a4826b;
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: .18em;
-  }
-
-  .envelope-content h3 {
-    margin: 0;
-    color: #405247;
-    font-family: "STKaiti", "KaiTi", serif;
-    font-size: 22px;
-  }
-}
-
-.friend-letter-form { display: grid; gap: 6px; }
-.letter-field { display: grid; grid-template-columns: 68px minmax(0, 1fr); align-items: center; gap: 8px; color: #52675a; font-size: 12px; font-weight: 700; }
-.letter-field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.letter-field-grid .letter-field { display: block; }
-.letter-field-grid .letter-field > span { display: block; margin-bottom: 3px; }
-.letter-field :deep(.el-input__wrapper) { min-height: 30px; padding: 0 9px; border-radius: 7px; background: rgb(255 254 249 / 86%); box-shadow: 0 0 0 1px rgb(129 153 125 / 32%) inset; }
-.letter-field :deep(.el-input__inner) { height: 30px; color: #415447; font-size: 12px; }
-.letter-submit-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 2px; }
-.letter-submit-row small { color: #7f8e82; font-size: 9px; line-height: 1.4; }
-.letter-submit { flex: 0 0 auto; height: 30px; padding: 0 15px; border: 1px solid #829f84; border-radius: 999px; color: #fff; background: linear-gradient(135deg, #8ca98d, #668169); box-shadow: 0 6px 15px rgb(65 99 75 / 14%); cursor: pointer; font-size: 12px; font-weight: 800; }
-.letter-submit:hover { transform: translateY(-1px); filter: brightness(1.05); }
-
 @media (max-width: 920px) {
   .friend-application-grid { grid-template-columns: 1fr; }
-  .friend-envelope-column { width: min(620px, 100%); margin: 0 auto; }
 }
 
 @media (max-width: 560px) {
@@ -1089,158 +1036,6 @@ const getFriends = async (): Promise<void> => {
     overflow-wrap: anywhere;
   }
   .friend-apply-section { padding-inline: 16px !important; }
-  .open-envelope { aspect-ratio: auto; min-height: 560px; background: #fffdf7; }
-  .open-envelope .open-envelope-art { height: 280px; object-fit: cover; }
-  .open-envelope .envelope-content { top: 84px; left: 8%; width: 84%; }
-  .open-envelope .letter-heading { margin-bottom: 12px; }
-  .open-envelope .envelope-content h3 { font-size: 20px; }
-  .friend-letter-form { gap: 9px; }
-  .letter-field { grid-template-columns: 64px minmax(0, 1fr); }
-  .letter-field-grid { grid-template-columns: 1fr; gap: 8px; }
-  .letter-field-grid .letter-field { display: grid; }
-  .letter-field-grid .letter-field > span { margin: 0; }
-  .letter-submit-row { align-items: flex-end; margin-top: 4px; }
-  .closed-envelope span { font-size: 13px; }
-}
-</style>
-
-<style scoped lang="scss">
-/* v14：信纸与信封同宽，并通过前后两层形成抽信动画。 */
-.friend-container .matched-envelope.open-envelope {
-  --letter-side: 4%;
-  overflow: visible;
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-}
-
-.friend-container .open-envelope::before {
-  display: none;
-}
-
-.friend-container .open-envelope .envelope-content {
-  top: 16px;
-  left: var(--letter-side);
-  z-index: 2;
-  box-sizing: border-box;
-  width: calc(100% - var(--letter-side) * 2);
-  padding: 16px 4% 12px;
-  overflow: hidden;
-  border: 1px solid rgb(123 151 119 / 36%);
-  border-radius: 19px 19px 5px 5px;
-  background:
-    repeating-linear-gradient(0deg, rgb(126 153 122 / 8%) 0 1px, transparent 1px 31px),
-    linear-gradient(180deg, #fffef8, #fcfbef);
-  box-shadow: 0 14px 32px rgb(62 85 65 / 13%);
-  transform-origin: center bottom;
-  animation: friend-letter-rise 0.72s cubic-bezier(0.2, 0.78, 0.25, 1) both;
-}
-
-.friend-container .open-envelope .open-envelope-art,
-.friend-container .open-envelope .open-envelope-front {
-  position: absolute;
-  left: var(--letter-side);
-  bottom: -7%;
-  box-sizing: border-box;
-  width: calc(100% - var(--letter-side) * 2);
-  height: 38%;
-  object-fit: cover;
-  object-position: center bottom;
-  border-radius: 0 0 22px 22px;
-  pointer-events: none;
-}
-
-.friend-container .open-envelope .open-envelope-art {
-  z-index: 1;
-  opacity: 0.84;
-  animation: friend-envelope-settle 0.58s ease-out both;
-}
-
-.friend-container .open-envelope .open-envelope-front {
-  z-index: 3;
-  opacity: 1;
-  clip-path: inset(48% 0 0 0);
-  filter: saturate(0.9);
-  animation: friend-envelope-settle 0.58s ease-out both;
-}
-
-.friend-container .open-envelope .close-letter {
-  z-index: 7;
-  top: -13px;
-  right: -13px;
-  width: 39px;
-  height: 39px;
-  box-shadow: 0 8px 20px rgb(65 99 75 / 14%);
-  transition: transform 0.2s ease, background-color 0.2s ease;
-}
-
-.friend-container .open-envelope .close-letter:hover {
-  background: #fffdf7;
-  transform: rotate(7deg) scale(1.06);
-}
-
-.friend-container .open-envelope .friend-mahiru-strip {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  margin-top: 7px;
-}
-
-.friend-container .open-envelope .status-jump-after-strip {
-  position: relative;
-  z-index: 4;
-}
-
-@keyframes friend-letter-rise {
-  from {
-    opacity: 0.55;
-    transform: translateY(185px) scale(0.965);
-  }
-  62% {
-    opacity: 1;
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes friend-envelope-settle {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.985);
-  }
-  to {
-    transform: translateY(0) scale(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .friend-container .open-envelope .envelope-content,
-  .friend-container .open-envelope .open-envelope-art,
-  .friend-container .open-envelope .open-envelope-front {
-    animation: none;
-  }
-}
-
-@media (max-width: 560px) {
-  .friend-container .matched-envelope.open-envelope {
-    --letter-side: 3%;
-  }
-
-  .friend-container .open-envelope .envelope-content {
-    top: 14px;
-    left: var(--letter-side);
-    width: calc(100% - var(--letter-side) * 2);
-    padding: 13px 4% 10px;
-  }
-
-  .friend-container .open-envelope .close-letter {
-    top: -10px;
-    right: -9px;
-    width: 36px;
-    height: 36px;
-  }
 }
 </style>
 
@@ -1429,118 +1224,6 @@ const getFriends = async (): Promise<void> => {
   transform: scale(1.025);
 }
 
-.friend-container .friend-envelope-column {
-  width: min(1040px, 100%);
-  margin: 0 auto;
-}
-
-.friend-container .envelope-column-header {
-  min-height: 0;
-  margin: 0 0 15px;
-  padding: 0 4px;
-
-  h3 {
-    margin: 10px 0 0;
-    color: #405348;
-    font-size: 20px;
-  }
-}
-
-.friend-container .matched-envelope {
-  width: 100%;
-  border-radius: 22px;
-}
-
-.friend-container .closed-envelope {
-  width: min(560px, 100%);
-  min-height: 340px !important;
-  height: 340px !important;
-  flex-basis: 340px !important;
-  margin: 0 auto;
-
-  img {
-    width: 86%;
-    max-height: 82%;
-  }
-}
-
-.friend-container .matched-envelope.open-envelope {
-  min-height: 680px !important;
-  height: 680px !important;
-  flex-basis: 680px !important;
-}
-
-.friend-container .open-envelope::before {
-  inset: 18px 3% 64px;
-}
-
-.friend-container .open-envelope .envelope-content {
-  top: 28px;
-  left: 8%;
-  width: 84%;
-}
-
-.friend-container .open-envelope .letter-heading {
-  margin-bottom: 14px;
-}
-
-.friend-container .open-envelope .letter-heading h3 {
-  font-size: 25px;
-}
-
-.friend-container .friend-letter-form {
-  gap: 10px;
-}
-
-.friend-container .letter-field-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.friend-container .letter-field,
-.friend-container .letter-field-grid .letter-field {
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: 8px;
-  font-size: 12px;
-}
-
-.friend-container .letter-field :deep(.el-input__wrapper) {
-  min-height: 36px;
-}
-
-.friend-container .letter-field :deep(.el-input__inner) {
-  height: 34px;
-  font-size: 12px;
-}
-
-.friend-container .letter-submit-row {
-  margin-top: 4px;
-  gap: 7px;
-}
-
-.friend-container .open-envelope .friend-mahiru-strip {
-  position: static;
-  display: block;
-  width: 100%;
-  height: 54px;
-  margin: 8px auto 0;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-}
-
-.friend-container .status-jump-after-strip {
-  margin-top: 0;
-}
-
-.friend-container .open-envelope .open-envelope-art {
-  left: 4%;
-  bottom: -8%;
-  width: 92%;
-  height: 37%;
-  opacity: 0.78;
-}
-
 .friend-container .application-status-panel {
   width: min(1040px, 100%);
   margin: 22px auto 0;
@@ -1550,15 +1233,6 @@ const getFriends = async (): Promise<void> => {
 @media (max-width: 820px) {
   .friend-overview-grid {
     grid-template-columns: 1fr;
-  }
-
-  .friend-container .envelope-column-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .friend-container .envelope-column-header p {
-    text-align: left;
   }
 }
 
@@ -1583,91 +1257,6 @@ const getFriends = async (): Promise<void> => {
 
   .friend-container .friend-overview-grid .self-card-item {
     grid-template-columns: 38px minmax(0, 1fr) 46px;
-  }
-
-  .friend-container .closed-envelope {
-    min-height: 260px !important;
-    height: 260px !important;
-    flex-basis: 260px !important;
-  }
-
-  .friend-container .matched-envelope.open-envelope {
-    min-height: 690px !important;
-    height: 690px !important;
-    flex-basis: 690px !important;
-  }
-
-  .friend-container .open-envelope .envelope-content {
-    top: 26px;
-    left: 6%;
-    width: 88%;
-  }
-
-  .friend-container .letter-field-grid {
-    grid-template-columns: 1fr;
-    gap: 9px;
-  }
-
-  .friend-container .open-envelope .friend-mahiru-strip {
-    height: 44px;
-  }
-}
-</style>
-
-<style scoped lang="scss">
-/* v16：使用 important 抵御旧主题尾部级联，三层左右边缘必须完全一致。 */
-.friend-container .open-envelope .envelope-content,
-.friend-container .open-envelope .open-envelope-art,
-.friend-container .open-envelope .open-envelope-front {
-  left: 4% !important;
-  width: 92% !important;
-}
-
-@media (max-width: 560px) {
-  .friend-container .open-envelope .envelope-content,
-  .friend-container .open-envelope .open-envelope-art,
-  .friend-container .open-envelope .open-envelope-front {
-    left: 3% !important;
-    width: 94% !important;
-  }
-}
-</style>
-
-<style scoped lang="scss">
-/* v15-final：覆盖旧版遗留宽度，锁定信纸与信封的同一条边界。 */
-.friend-container .matched-envelope.open-envelope {
-  --letter-side: 4%;
-  overflow: visible;
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-}
-
-.friend-container .open-envelope .envelope-content {
-  top: 16px;
-  left: var(--letter-side);
-  width: calc(100% - var(--letter-side) * 2);
-  padding: 16px 4% 12px;
-}
-
-.friend-container .open-envelope .open-envelope-art,
-.friend-container .open-envelope .open-envelope-front {
-  left: var(--letter-side);
-  bottom: -7%;
-  width: calc(100% - var(--letter-side) * 2);
-  height: 38%;
-}
-
-@media (max-width: 560px) {
-  .friend-container .matched-envelope.open-envelope {
-    --letter-side: 3%;
-  }
-
-  .friend-container .open-envelope .envelope-content {
-    top: 14px;
-    left: var(--letter-side);
-    width: calc(100% - var(--letter-side) * 2);
-    padding: 13px 4% 10px;
   }
 }
 </style>
@@ -1695,35 +1284,6 @@ const getFriends = async (): Promise<void> => {
   flex-basis: auto;
 }
 
-.friend-container .friend-envelope-column {
-  width: min(620px, 100%);
-  margin-inline: auto;
-}
-
-.friend-container .matched-envelope,
-.friend-container .open-envelope {
-  min-height: 960px;
-  height: 960px;
-  flex-basis: 960px;
-  border-radius: 24px;
-}
-
-.friend-container .closed-envelope {
-  min-height: 620px;
-  height: 620px;
-  flex-basis: 620px;
-}
-
-.friend-container .open-envelope::before {
-  inset: 20px 5% 68px;
-}
-
-.friend-container .open-envelope .envelope-content {
-  top: 34px;
-  left: 8.5%;
-  width: 83%;
-}
-
 .friend-container .letter-character-banner {
   display: block;
   width: 100%;
@@ -1736,45 +1296,6 @@ const getFriends = async (): Promise<void> => {
   box-shadow: 0 10px 24px rgb(57 83 62 / 11%);
 }
 
-.friend-container .open-envelope .letter-heading {
-  margin-bottom: 28px;
-}
-
-.friend-container .open-envelope .letter-heading h3 {
-  font-size: 29px;
-}
-
-.friend-container .friend-letter-form {
-  gap: 14px;
-}
-
-.friend-container .letter-field,
-.friend-container .letter-field-grid .letter-field {
-  grid-template-columns: 70px minmax(0, 1fr);
-}
-
-.friend-container .letter-field :deep(.el-input__wrapper) {
-  min-height: 41px;
-}
-
-.friend-container .letter-field :deep(.el-input__inner) {
-  height: 39px;
-}
-
-.friend-container .open-envelope .open-envelope-art {
-  left: 5%;
-  bottom: -7%;
-  width: 90%;
-  height: 39%;
-}
-
-.friend-container .open-envelope .friend-mahiru-strip {
-  left: 6.5%;
-  bottom: 184px;
-  width: 87%;
-  height: 62px;
-}
-
 .friend-container .application-status-panel {
   width: min(920px, 100%);
   box-sizing: border-box;
@@ -1784,95 +1305,17 @@ const getFriends = async (): Promise<void> => {
 @media (max-width: 700px) {
   .friend-container .friend-application-grid { gap: 30px; }
   .friend-container .self-card { min-height: 0; height: auto; }
-  .friend-container .matched-envelope,
-  .friend-container .open-envelope { min-height: 830px; height: 830px; flex-basis: 830px; }
-  .friend-container .closed-envelope { min-height: 500px; height: 500px; flex-basis: 500px; }
   .friend-container .letter-character-banner { height: 176px; margin-bottom: 20px; }
-  .friend-container .open-envelope .envelope-content { top: 28px; left: 7%; width: 86%; }
-  .friend-container .open-envelope .letter-heading { margin-bottom: 18px; }
-  .friend-container .friend-letter-form { gap: 10px; }
-  .friend-container .open-envelope .open-envelope-art { bottom: -5%; height: 34%; }
-  .friend-container .open-envelope .friend-mahiru-strip { bottom: 135px; height: 48px; }
 }
 
 @media (max-width: 430px) {
-  .friend-container .matched-envelope,
-  .friend-container .open-envelope { min-height: 785px; height: 785px; flex-basis: 785px; }
   .friend-container .letter-character-banner { height: 145px; }
-  .friend-container .letter-field,
-  .friend-container .letter-field-grid .letter-field { grid-template-columns: 58px minmax(0, 1fr); }
-  .friend-container .open-envelope .letter-heading h3 { font-size: 24px; }
-  .friend-container .open-envelope .letter-heading p { font-size: 10px; }
-  .friend-container .open-envelope .friend-mahiru-strip { bottom: 118px; height: 42px; }
-}
-</style>
-
-<style scoped lang="scss">
-/* v11：透明横条进入表单内容流，并延长信纸以消除拥挤。 */
-.friend-container .matched-envelope,
-.friend-container .open-envelope {
-  min-height: 1100px;
-  height: 1100px;
-  flex-basis: 1100px;
-}
-
-.friend-container .open-envelope .envelope-content {
-  top: 34px;
-}
-
-.friend-container .open-envelope .letter-heading {
-  margin-bottom: 34px;
-}
-
-.friend-container .friend-letter-form {
-  gap: 18px;
-}
-
-.friend-container .letter-submit-row {
-  margin-top: 14px;
-  gap: 10px;
-}
-
-.friend-container .open-envelope .friend-mahiru-strip {
-  position: static;
-  left: auto;
-  bottom: auto;
-  display: block;
-  width: 100%;
-  height: 64px;
-  margin: 18px auto 0;
-  object-fit: contain;
-  opacity: 1;
-  filter: drop-shadow(0 5px 10px rgb(65 99 75 / 8%));
-}
-
-.friend-container .open-envelope .open-envelope-art {
-  bottom: -4%;
-  height: 34%;
-}
-
-@media (max-width: 700px) {
-  .friend-container .matched-envelope,
-  .friend-container .open-envelope { min-height: 950px; height: 950px; flex-basis: 950px; }
-  .friend-container .friend-letter-form { gap: 13px; }
-  .friend-container .open-envelope .friend-mahiru-strip { height: 52px; margin-top: 14px; }
-  .friend-container .open-envelope .open-envelope-art { bottom: -3%; height: 31%; }
-}
-
-@media (max-width: 430px) {
-  .friend-container .matched-envelope,
-  .friend-container .open-envelope { min-height: 910px; height: 910px; flex-basis: 910px; }
-  .friend-container .open-envelope .letter-heading { margin-bottom: 22px; }
-  .friend-container .friend-letter-form { gap: 12px; }
-  .friend-container .letter-submit-row { margin-top: 10px; }
-  .friend-container .open-envelope .friend-mahiru-strip { height: 46px; margin-top: 12px; }
 }
 </style>
 
 <style scoped lang="scss">
 /* 最终尺寸锁定：避免旧主题兼容样式覆盖新版等高信笺。 */
-.friend-container .self-card,
-.friend-container .matched-envelope {
+.friend-container .self-card {
   box-sizing: border-box;
   min-height: 720px;
   height: 720px;
@@ -1884,92 +1327,11 @@ const getFriends = async (): Promise<void> => {
   background: radial-gradient(circle at 88% 8%, rgb(226 180 189 / 20%), transparent 25%), linear-gradient(145deg, #edf5e8, #fbfdf7 52%, #dcebd9) !important;
 }
 @media (max-width: 560px) {
-  .friend-container .self-card,
-  .friend-container .matched-envelope { min-height: 650px; height: 650px; flex-basis: 650px; }
+  .friend-container .self-card { min-height: 650px; height: 650px; flex-basis: 650px; }
 }
 </style>
 
 <style scoped lang="scss">
-/* v9：信纸、生成信封与真昼条带保持同宽，移除表单顶部插画。 */
-.friend-container .open-envelope {
-  --envelope-side: 5%;
-}
-
-.friend-container .open-envelope::before {
-  inset: 22px var(--envelope-side) 72px;
-  border-radius: 18px 18px 12px 12px;
-}
-
-.friend-container .open-envelope .open-envelope-art {
-  left: var(--envelope-side);
-  right: auto;
-  bottom: -13%;
-  width: calc(100% - var(--envelope-side) * 2);
-  height: 45%;
-  object-fit: cover;
-  object-position: center bottom;
-}
-
-.friend-container .open-envelope .envelope-content {
-  top: 64px;
-  left: 9%;
-  width: 82%;
-}
-
-.friend-container .open-envelope .letter-heading {
-  margin-bottom: 24px;
-}
-
-.friend-container .open-envelope .letter-heading h3 {
-  font-size: 29px;
-}
-
-.friend-container .friend-letter-form {
-  gap: 13px;
-}
-
-.friend-container .letter-submit-row {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 8px;
-  text-align: center;
-}
-
-.friend-container .letter-submit {
-  min-width: 112px;
-  margin-inline: auto;
-}
-
-.friend-container .status-jump {
-  padding: 2px 8px;
-  border: 0;
-  color: #68806d;
-  background: transparent;
-  font: 700 12px/1.4 "STKaiti", "KaiTi", serif;
-  text-decoration: underline;
-  text-decoration-style: wavy;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-
-.friend-container .open-envelope .friend-mahiru-strip {
-  position: absolute;
-  z-index: 6;
-  left: var(--envelope-side);
-  bottom: 126px;
-  display: block;
-  width: calc(100% - var(--envelope-side) * 2);
-  height: 58px;
-  margin: 0;
-  object-fit: contain;
-  opacity: 1;
-  filter: drop-shadow(0 5px 10px rgb(65 99 75 / 9%));
-  pointer-events: none;
-}
-
 .friend-container .application-status-panel {
   scroll-margin-top: 110px;
   margin: 30px 0 0;
@@ -2011,11 +1373,6 @@ const getFriends = async (): Promise<void> => {
 }
 
 @media (max-width: 560px) {
-  .friend-container .open-envelope .envelope-content { top: 46px; left: 8%; width: 84%; }
-  .friend-container .open-envelope .letter-heading { margin-bottom: 16px; }
-  .friend-container .open-envelope .letter-heading h3 { font-size: 25px; }
-  .friend-container .friend-letter-form { gap: 9px; }
-  .friend-container .open-envelope .friend-mahiru-strip { bottom: 100px; height: 42px; }
   .friend-container .status-login-prompt { align-items: flex-start; flex-direction: column; }
 }
 </style>
@@ -2024,7 +1381,6 @@ const getFriends = async (): Promise<void> => {
 /* v8：参考用户给出的纵向信封表单，表单与信封合成一个完整主体。 */
 .friend-container .friend-wrap .friend-main .friend-apply-section {
   --friend-sage: #6f9274;
-  --friend-sage-dark: #405c48;
   --friend-paper: #fffdf4;
 }
 
@@ -2034,8 +1390,7 @@ const getFriends = async (): Promise<void> => {
   align-items: stretch;
 }
 
-.friend-container .self-card,
-.friend-container .matched-envelope {
+.friend-container .self-card {
   box-sizing: border-box;
   min-height: 720px;
   height: 720px;
@@ -2057,60 +1412,6 @@ const getFriends = async (): Promise<void> => {
   gap: 14px;
 }
 
-.friend-container .friend-envelope-column {
-  min-width: 0;
-}
-
-.friend-container .matched-envelope {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-  border: 1px solid rgb(110 146 116 / 52%);
-  border-radius: 26px;
-  box-shadow: 0 22px 50px rgb(53 78 59 / 16%);
-}
-
-.friend-container .closed-envelope {
-  background: linear-gradient(145deg, #eef5e8, #fffdf4 48%, #cddfc9);
-}
-
-.friend-container .open-envelope {
-  padding: 0;
-  background:
-    radial-gradient(circle at 50% 0, rgb(255 255 255 / 72%), transparent 38%),
-    linear-gradient(155deg, #e2eddc, #f8f8eb 48%, #c9ddc4);
-}
-
-.friend-container .open-envelope::before {
-  inset: 22px 22px 94px;
-  z-index: 1;
-  border: 1px solid rgb(123 151 119 / 38%);
-  border-radius: 20px;
-  background:
-    repeating-linear-gradient(0deg, rgb(117 145 112 / 7%) 0 1px, transparent 1px 27px),
-    linear-gradient(180deg, rgb(255 253 244 / 98%), rgb(249 248 235 / 96%));
-  box-shadow: 0 14px 30px rgb(61 79 58 / 12%), inset 0 0 0 7px rgb(255 255 255 / 46%);
-}
-
-.friend-container .open-envelope .open-envelope-art {
-  z-index: 2;
-  inset: auto -2% -17%;
-  width: 104%;
-  height: 41%;
-  object-fit: cover;
-  object-position: center bottom;
-  opacity: .96;
-  filter: saturate(.68) hue-rotate(20deg) brightness(1.06);
-  pointer-events: none;
-}
-
-.friend-container .open-envelope .envelope-content {
-  z-index: 3;
-  top: 38px;
-  left: 10%;
-  width: 80%;
-}
-
 .friend-container .letter-character-banner {
   display: block;
   width: 100%;
@@ -2123,93 +1424,6 @@ const getFriends = async (): Promise<void> => {
   box-shadow: 0 8px 20px rgb(62 85 65 / 10%);
 }
 
-.friend-container .open-envelope .letter-heading {
-  display: block !important;
-  margin: 0 0 14px;
-  text-align: center;
-}
-
-.friend-container .open-envelope .letter-heading h3 {
-  margin: 0;
-  color: var(--friend-sage-dark);
-  font: 700 24px/1.25 "STKaiti", "KaiTi", serif;
-  letter-spacing: .08em;
-}
-
-.friend-container .open-envelope .letter-heading p {
-  margin: 6px 0 0;
-  color: #849087;
-  font-size: 11px;
-}
-
-.friend-container .friend-letter-form {
-  display: grid;
-  gap: 10px;
-}
-
-.friend-container .letter-field-grid {
-  display: contents;
-}
-
-.friend-container .letter-field,
-.friend-container .letter-field-grid .letter-field {
-  display: grid;
-  grid-template-columns: 62px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  color: #506357;
-  font: 700 14px/1.3 "STKaiti", "KaiTi", serif;
-}
-
-.friend-container .letter-field-grid .letter-field > span {
-  display: block;
-  margin: 0;
-}
-
-.friend-container .letter-field :deep(.el-input__wrapper) {
-  min-height: 37px;
-  padding: 0 12px;
-  border: 1px solid rgb(124 151 120 / 34%);
-  border-radius: 8px;
-  background: rgb(255 255 250 / 82%);
-  box-shadow: inset 0 1px 2px rgb(64 84 65 / 5%);
-}
-
-.friend-container .letter-field :deep(.el-input__wrapper.is-focus) {
-  border-color: #7d9f80;
-  box-shadow: 0 0 0 3px rgb(125 159 128 / 12%);
-}
-
-.friend-container .letter-field :deep(.el-input__inner) {
-  height: 35px;
-  color: #3f5145;
-  font-size: 13px;
-}
-
-.friend-container .letter-submit-row {
-  display: grid;
-  justify-items: center;
-  gap: 9px;
-  margin-top: 4px;
-}
-
-.friend-container .letter-submit-row small {
-  max-width: none;
-  color: #78877d;
-  font-size: 10px;
-}
-
-.friend-container .letter-submit {
-  height: 36px;
-  padding: 0 24px;
-  border: 1px solid #67876c;
-  border-radius: 8px;
-  color: #fffdf7;
-  background: linear-gradient(135deg, #8dac91, #627f68);
-  box-shadow: 0 8px 18px rgb(74 105 79 / 17%);
-}
-
 .friend-container .letter-welcome {
   margin-top: 12px;
   color: #657b69;
@@ -2218,34 +1432,14 @@ const getFriends = async (): Promise<void> => {
   letter-spacing: .16em;
 }
 
-.friend-container .close-letter {
-  z-index: 8;
-  top: 14px;
-  right: 14px;
-}
-
-.friend-container .friend-mahiru-strip {
-  position: relative;
-  z-index: 4;
-  width: min(1160px, 98%);
-  height: 92px;
-  margin-top: 34px;
-}
-
 @media (max-width: 1020px) {
   .friend-container .friend-application-grid { grid-template-columns: 1fr; }
-  .friend-container .friend-info-column,
-  .friend-container .friend-envelope-column { width: min(660px, 100%); margin-inline: auto; }
+  .friend-container .friend-info-column { width: min(660px, 100%); margin-inline: auto; }
 }
 
 @media (max-width: 560px) {
-  .friend-container .self-card,
-  .friend-container .matched-envelope { min-height: 650px; height: 650px; flex-basis: 650px; }
-  .friend-container .open-envelope::before { inset: 14px 10px 78px; }
-  .friend-container .open-envelope .envelope-content { top: 28px; left: 7%; width: 86%; }
+  .friend-container .self-card { min-height: 650px; height: 650px; flex-basis: 650px; }
   .friend-container .letter-character-banner { height: 108px; }
-  .friend-container .open-envelope .open-envelope-art { bottom: -10%; height: 32%; }
-  .friend-container .friend-mahiru-strip { height: 58px; }
 }
 </style>
 
@@ -2256,8 +1450,7 @@ const getFriends = async (): Promise<void> => {
   gap: clamp(28px, 3.5vw, 48px);
 }
 
-.friend-info-column,
-.friend-envelope-column {
+.friend-info-column {
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -2269,25 +1462,9 @@ const getFriends = async (): Promise<void> => {
   flex-direction: column;
 }
 
-.self-card-header,
-.envelope-column-header {
+.self-card-header {
   min-height: 58px;
   margin-bottom: 14px;
-}
-
-.envelope-column-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-}
-
-.envelope-column-header p {
-  margin: 0;
-  color: #708278;
-  font-size: 13px;
-  line-height: 1.65;
-  text-align: right;
 }
 
 .friend-container .self-card {
@@ -2319,110 +1496,12 @@ const getFriends = async (): Promise<void> => {
   background: #fffdf7 !important;
 }
 
-.friend-envelope-column { width: 100%; padding-top: 0; }
-
-.matched-envelope {
-  flex: 0 0 548px;
-  box-sizing: border-box;
-  height: 548px;
-  min-height: 548px;
-  border: 1px solid #a9c2a5;
-  border-radius: 24px;
-}
-
-.closed-envelope {
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 18% 18%, rgb(255 253 247 / 82%), transparent 25%),
-    linear-gradient(150deg, #dfead9, #f5f5e7 58%, #c9dcc4);
-  box-shadow: 0 18px 42px rgb(65 99 75 / 12%);
-}
-
-.closed-envelope img {
-  width: 92%;
-  max-height: 88%;
-  border-radius: 20px;
-  object-fit: contain;
-  filter: drop-shadow(0 16px 24px rgb(65 77 57 / 16%));
-}
-
-.closed-envelope span { bottom: 5%; }
-
-.open-envelope {
-  aspect-ratio: auto;
-  min-height: 548px;
-  overflow: hidden;
-  background:
-    repeating-linear-gradient(0deg, rgb(126 153 122 / 7%) 0 1px, transparent 1px 28px),
-    linear-gradient(160deg, #fffdf7, #f2f5e9);
-  box-shadow: 0 18px 42px rgb(65 99 75 / 12%);
-}
-
-.open-envelope::before {
-  content: "";
-  position: absolute;
-  inset: 24px 24px 112px;
-  border: 1px solid rgb(148 174 143 / 34%);
-  border-radius: 16px 16px 5px 5px;
-  box-shadow: inset 0 0 0 6px rgb(255 255 255 / 48%);
-  pointer-events: none;
-}
-
-.open-envelope .open-envelope-art {
-  inset: auto 0 -25%;
-  height: 62%;
-  object-fit: cover;
-  object-position: center bottom;
-  opacity: .94;
-  filter: saturate(.82) hue-rotate(18deg);
-}
-
-.open-envelope .envelope-content {
-  top: 44px;
-  left: 10%;
-  width: 80%;
-}
-
-.open-envelope .letter-heading { margin-bottom: 20px; }
-.open-envelope .envelope-content h3 { font-size: 26px; }
-.friend-letter-form { gap: 13px; }
-.letter-field { grid-template-columns: 82px minmax(0, 1fr); gap: 11px; font-size: 13px; }
-.letter-field-grid { gap: 14px; }
-.letter-field :deep(.el-input__wrapper) { min-height: 38px; border-radius: 10px; background: rgb(255 254 249 / 94%); }
-.letter-field :deep(.el-input__inner) { height: 38px; font-size: 13px; }
-.letter-submit-row { margin-top: 8px; }
-.letter-submit-row small { max-width: 70%; font-size: 10px; }
-.letter-submit { height: 36px; padding-inline: 20px; }
-
-.friend-mahiru-strip {
-  display: block;
-  width: min(1120px, 96%);
-  height: 88px;
-  margin: 30px auto 2px;
-  object-fit: contain;
-  opacity: .96;
-  filter: drop-shadow(0 8px 16px rgb(65 99 75 / 9%));
-}
-
 @media (max-width: 920px) {
-  .friend-container .self-card,
-  .matched-envelope { min-height: 520px; }
-  .matched-envelope { flex-basis: 520px; height: 520px; }
+  .friend-container .self-card { min-height: 520px; }
 }
 
 @media (max-width: 560px) {
-  .self-card-header,
-  .envelope-column-header { min-height: 0; }
-  .envelope-column-header { align-items: flex-start; flex-direction: column; }
-  .envelope-column-header p { text-align: left; }
-  .open-envelope { flex-basis: 625px; height: 625px; min-height: 625px; }
-  .open-envelope::before { inset: 18px 12px 100px; }
-  .open-envelope .open-envelope-art { bottom: -13%; height: 48%; }
-  .open-envelope .envelope-content { top: 54px; left: 8%; width: 84%; }
-  .letter-field-grid { grid-template-columns: 1fr; }
-  .friend-mahiru-strip { height: 62px; width: 100%; }
+  .self-card-header { min-height: 0; }
 }
 </style>
 
@@ -2525,8 +1604,7 @@ const getFriends = async (): Promise<void> => {
 
 <style scoped lang="scss">
 /* 新版友链信笺最终覆盖层。 */
-.friend-container .self-card,
-.friend-container .matched-envelope {
+.friend-container .self-card {
   box-sizing: border-box;
   min-height: 720px;
   height: 720px;
@@ -2538,8 +1616,7 @@ const getFriends = async (): Promise<void> => {
   background: radial-gradient(circle at 88% 8%, rgb(226 180 189 / 20%), transparent 25%), linear-gradient(145deg, #edf5e8, #fbfdf7 52%, #dcebd9) !important;
 }
 @media (max-width: 560px) {
-  .friend-container .self-card,
-  .friend-container .matched-envelope { min-height: 650px; height: 650px; flex-basis: 650px; }
+  .friend-container .self-card { min-height: 650px; height: 650px; flex-basis: 650px; }
 }
 </style>
 
@@ -2548,12 +1625,6 @@ const getFriends = async (): Promise<void> => {
 .friend-container .friend-application-grid { grid-template-columns: minmax(0, 1fr); gap: 44px; }
 .friend-container .friend-info-column { width: min(920px, 100%); margin-inline: auto; }
 .friend-container .self-card { min-height: 520px; height: auto; flex-basis: auto; }
-.friend-container .friend-envelope-column { width: min(620px, 100%); margin-inline: auto; }
-.friend-container .matched-envelope,
-.friend-container .open-envelope { min-height: 960px; height: 960px; flex-basis: 960px; }
-.friend-container .closed-envelope { min-height: 620px; height: 620px; flex-basis: 620px; }
-.friend-container .open-envelope::before { inset: 20px 5% 68px; }
-.friend-container .open-envelope .envelope-content { top: 34px; left: 8.5%; width: 83%; }
 .friend-container .letter-character-banner {
   display: block;
   width: 100%;
@@ -2565,85 +1636,16 @@ const getFriends = async (): Promise<void> => {
   object-position: center 34%;
   box-shadow: 0 10px 24px rgb(57 83 62 / 11%);
 }
-.friend-container .open-envelope .letter-heading { margin-bottom: 28px; }
-.friend-container .open-envelope .letter-heading h3 { font-size: 29px; }
-.friend-container .friend-letter-form { gap: 14px; }
-.friend-container .letter-field,
-.friend-container .letter-field-grid .letter-field { grid-template-columns: 70px minmax(0, 1fr); }
-.friend-container .letter-field :deep(.el-input__wrapper) { min-height: 41px; }
-.friend-container .letter-field :deep(.el-input__inner) { height: 39px; }
-.friend-container .open-envelope .open-envelope-art { left: 5%; bottom: -7%; width: 90%; height: 39%; }
-.friend-container .open-envelope .friend-mahiru-strip { left: 6.5%; bottom: 184px; width: 87%; height: 62px; }
 .friend-container .application-status-panel { width: min(920px, 100%); box-sizing: border-box; margin: 36px auto 0; }
 
 @media (max-width: 700px) {
   .friend-container .friend-application-grid { gap: 30px; }
   .friend-container .self-card { min-height: 0; height: auto; }
-  .friend-container .matched-envelope,
-  .friend-container .open-envelope { min-height: 830px; height: 830px; flex-basis: 830px; }
-  .friend-container .closed-envelope { min-height: 500px; height: 500px; flex-basis: 500px; }
   .friend-container .letter-character-banner { height: 176px; margin-bottom: 20px; }
-  .friend-container .open-envelope .envelope-content { top: 28px; left: 7%; width: 86%; }
-  .friend-container .open-envelope .letter-heading { margin-bottom: 18px; }
-  .friend-container .friend-letter-form { gap: 10px; }
-  .friend-container .open-envelope .open-envelope-art { bottom: -5%; height: 34%; }
-  .friend-container .open-envelope .friend-mahiru-strip { bottom: 135px; height: 48px; }
 }
 
 @media (max-width: 430px) {
-  .friend-container .matched-envelope,
-  .friend-container .open-envelope { min-height: 785px; height: 785px; flex-basis: 785px; }
   .friend-container .letter-character-banner { height: 145px; }
-  .friend-container .letter-field,
-  .friend-container .letter-field-grid .letter-field { grid-template-columns: 58px minmax(0, 1fr); }
-  .friend-container .open-envelope .letter-heading h3 { font-size: 24px; }
-  .friend-container .open-envelope .letter-heading p { font-size: 10px; }
-  .friend-container .open-envelope .friend-mahiru-strip { bottom: 118px; height: 42px; }
-}
-</style>
-
-<style scoped lang="scss">
-/* v11-final：透明横条与加长信纸的最终级联锁定。 */
-.friend-container .matched-envelope,
-.friend-container .open-envelope { min-height: 1160px; height: 1160px; flex-basis: 1160px; }
-.friend-container .open-envelope .letter-heading { margin-bottom: 38px; }
-.friend-container .friend-letter-form { gap: 20px; }
-.friend-container .letter-submit-row { margin-top: 18px; gap: 12px; }
-.friend-container .open-envelope .friend-mahiru-strip {
-  position: static;
-  left: auto;
-  bottom: auto;
-  display: block;
-  width: 100%;
-  height: 64px;
-  margin: 14px auto 0;
-  background: transparent !important;
-  object-fit: contain;
-  opacity: 1;
-  mix-blend-mode: multiply;
-  filter: drop-shadow(0 5px 10px rgb(65 99 75 / 8%));
-}
-.friend-container .status-jump-after-strip {
-  display: block;
-  width: max-content;
-  margin: 2px auto 0;
-}
-.friend-container .open-envelope .open-envelope-art { bottom: -3%; height: 32%; }
-
-@media (max-width: 700px) {
-  .friend-container .matched-envelope,
-  .friend-container .open-envelope { min-height: 990px; height: 990px; flex-basis: 990px; }
-  .friend-container .friend-letter-form { gap: 14px; }
-  .friend-container .open-envelope .friend-mahiru-strip { height: 52px; margin-top: 12px; }
-  .friend-container .open-envelope .open-envelope-art { bottom: -2%; height: 30%; }
-}
-@media (max-width: 430px) {
-  .friend-container .matched-envelope,
-  .friend-container .open-envelope { min-height: 950px; height: 950px; flex-basis: 950px; }
-  .friend-container .open-envelope .letter-heading { margin-bottom: 22px; }
-  .friend-container .friend-letter-form { gap: 12px; }
-  .friend-container .letter-submit-row { margin-top: 10px; }
-  .friend-container .open-envelope .friend-mahiru-strip { height: 46px; margin-top: 10px; }
 }
 </style>
 
@@ -2654,49 +1656,6 @@ const getFriends = async (): Promise<void> => {
   height: auto !important;
   flex-basis: auto !important;
   padding: 17px !important;
-}
-
-.friend-container .closed-envelope {
-  min-height: 340px !important;
-  height: 340px !important;
-  flex-basis: 340px !important;
-}
-
-.friend-container .matched-envelope.open-envelope {
-  min-height: 680px !important;
-  height: 680px !important;
-  flex-basis: 680px !important;
-}
-
-.friend-container .open-envelope .envelope-content {
-  top: 28px;
-  left: 8%;
-  width: 84%;
-}
-
-.friend-container .open-envelope .letter-heading {
-  margin-bottom: 14px;
-}
-
-.friend-container .friend-letter-form {
-  gap: 10px;
-}
-
-.friend-container .letter-submit-row {
-  margin-top: 4px;
-  gap: 7px;
-}
-
-.friend-container .open-envelope .friend-mahiru-strip {
-  height: 54px;
-  margin-top: 8px;
-}
-
-.friend-container .open-envelope .open-envelope-art {
-  left: 4%;
-  bottom: -8%;
-  width: 92%;
-  height: 37%;
 }
 
 @media (max-width: 560px) {
@@ -2755,27 +1714,392 @@ const getFriends = async (): Promise<void> => {
     margin: 0 !important;
     padding: 7px 10px !important;
   }
+}
+</style>
 
-  .friend-container .closed-envelope {
-    min-height: 260px !important;
-    height: 260px !important;
-    flex-basis: 260px !important;
+<style scoped lang="scss">
+.friend-envelope-column {
+  width: min(1040px, 100%);
+  margin-inline: auto;
+}
+
+.friend-envelope-title {
+  margin: 0 0 14px;
+  color: #405348;
+  font-size: clamp(17px, 2.5vw, 21px);
+}
+
+.friend-mail {
+  padding: clamp(40px, 7vw, 78px) clamp(12px, 4vw, 50px) 76px;
+  border: 1px solid rgb(110 146 116 / 36%);
+  border-radius: clamp(16px, 3vw, 26px);
+  background: radial-gradient(ellipse at 26% 7%, #fffdf4 0%, transparent 68%),
+    linear-gradient(140deg, #eef3e6, #d8e5d4);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 75%);
+  transition: padding-block 440ms ease;
+
+  &.is-open {
+    padding-block: 24px clamp(26px, 5vw, 48px);
+    transition-delay: 210ms;
   }
 
-  .friend-container .matched-envelope.open-envelope {
-    min-height: 690px !important;
-    height: 690px !important;
-    flex-basis: 690px !important;
+  button:focus-visible {
+    outline: 2px solid #4e7457;
+    outline-offset: 4px;
+  }
+}
+
+.mail-stationery {
+  position: relative;
+  isolation: isolate;
+  width: min(590px, 100%);
+  margin-inline: auto;
+  container-type: inline-size;
+  --paper-inset: 5cqw;
+  --paper-overlap: 42cqw;
+  --pull: cubic-bezier(0.23, 0.68, 0.24, 1);
+}
+
+/* 信纸末端始终压在袋口下方。 */
+.mail-drawer {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-bottom: calc(-1 * var(--paper-overlap));
+  overflow: clip;
+  overflow-clip-margin: 12px;
+  transition: grid-template-rows 350ms var(--pull);
+}
+
+.mail-drawer-window {
+  min-height: var(--paper-overlap);
+}
+
+.mail-paper {
+  margin-inline: var(--paper-inset);
+  padding: clamp(15px, 4.3cqw, 26px) clamp(12px, 5cqw, 30px) calc(var(--paper-overlap) + 16px);
+  border: 1px solid #d5d1bb;
+  border-radius: 5px;
+  background: repeating-linear-gradient(180deg, transparent 0 27px, rgb(112 140 111 / 9%) 27px 28px),
+    linear-gradient(165deg, #fffefa 0%, #fcf9ee 72%, #eee8d6 100%);
+  box-shadow: 0 7px 18px rgb(68 62 45 / 16%);
+  transform: translateY(18px);
+  transition: transform 350ms var(--pull);
+}
+
+.is-open .mail-drawer {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+  transition-delay: 210ms;
+}
+
+.is-open .mail-paper {
+  transform: translateY(0);
+  transition-duration: 440ms;
+  transition-delay: 210ms;
+}
+
+.mail-envelope {
+  position: relative;
+  aspect-ratio: 1.74;
+}
+
+.mail-back,
+.mail-pocket {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mail-back {
+  border: 1px solid #c5b28f;
+  border-radius: 3px 3px 6px 6px;
+  background: linear-gradient(#bcaa87, #eddfc3 65%);
+  box-shadow: 0 25px 34px -20px rgb(73 66 43 / 54%), 0 6px 11px -5px rgb(60 63 43 / 34%);
+}
+
+.mail-pocket {
+  z-index: 3;
+  filter: drop-shadow(0 -2px 2px rgb(79 62 36 / 20%));
+
+  &::before,
+  &::after {
+    position: absolute;
+    inset: 0;
+    border-radius: 3px 3px 6px 6px;
+    content: "";
   }
 
-  .friend-container .open-envelope .envelope-content {
-    top: 26px;
-    left: 6%;
-    width: 88%;
+  &::before {
+    clip-path: polygon(0 0, 50% 65%, 100% 0, 100% 100%, 0 100%);
+    background: linear-gradient(144deg, #fcf2e1, #e7d5b9) left / 50% 100% no-repeat,
+      linear-gradient(216deg, #fcf0dc, #e0c7a6) right / 50% 100% no-repeat;
+    box-shadow: inset 0 0 0 1px rgb(158 128 82 / 22%);
   }
 
-  .friend-container .open-envelope .friend-mahiru-strip {
-    height: 44px;
+  &::after {
+    clip-path: polygon(0 100%, 35% 67%, 40% 65%, 60% 65%, 65% 67%, 100% 100%);
+    background: linear-gradient(172deg, #fff9ec 62%, #f1e3ca 96%, #e9d8ba);
+  }
+}
+
+/* 封盖转到侧面时切换前后层次。 */
+.mail-flap {
+  position: absolute;
+  z-index: 4;
+  inset: 0 0 auto;
+  height: 70%;
+  transform: perspective(1600px) rotateX(0deg);
+  transform-origin: center top;
+  transform-style: preserve-3d;
+  transition: transform 280ms ease-in-out 330ms, z-index 0s 408ms;
+  pointer-events: none;
+}
+
+.is-open .mail-flap {
+  z-index: 1;
+  transform: perspective(1600px) rotateX(105deg);
+  transition-delay: 0s, 202ms;
+}
+
+.mail-flap-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  filter: drop-shadow(0 3px 3px rgb(84 62 31 / 25%));
+
+  &::before,
+  &::after {
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(0 0, 100% 0, 100% 4%, 53% 97%, 50% 100%, 47% 97%, 0 4%);
+    content: "";
+  }
+
+  &::before {
+    background: #c6ae85;
+  }
+
+  &::after {
+    inset: 1px 1px 2px;
+    background: radial-gradient(ellipse at 28% 0, rgb(255 253 244 / 60%), transparent 72%),
+      repeating-linear-gradient(113deg, transparent 0 3px, rgb(149 119 76 / 1.4%) 3px 4px),
+      linear-gradient(160deg, #fff9ec, #f4e9d5 72%, #e6d2b4);
+  }
+}
+
+.mail-flap-lining {
+  transform: rotateY(180deg);
+
+  &::after {
+    background: linear-gradient(#c9b48e, #edddbd 48%, #f6e9cf);
+  }
+}
+
+.mail-seal {
+  position: absolute;
+  z-index: 5;
+  top: 68%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: clamp(29px, 11cqw, 62px);
+  aspect-ratio: 1;
+  border: 1px solid #b18b51;
+  border-radius: 48% 43% 49% 44% / 43% 49% 44% 50%;
+  color: #906632;
+  background: radial-gradient(circle at 34% 23%, #f9e1a5, transparent 60%),
+    linear-gradient(140deg, #dcb577, #be9052 71%, #dfbd81);
+  box-shadow: 0 5px 9px rgb(79 55 26 / 34%), inset 0 0 0 2px rgb(255 234 173 / 64%),
+    inset 0 0 0 4px rgb(137 90 42 / 23%);
+  text-shadow: 0 1px 0 #f7dca1;
+  font-size: clamp(17px, 6cqw, 34px);
+  line-height: 1;
+  transform: translate(-50%, -50%) rotate(-9deg);
+  transition: filter 150ms ease, transform 150ms ease;
+  pointer-events: none;
+
+  &::before {
+    position: absolute;
+    inset: 15%;
+    border: 1px solid rgb(127 84 39 / 42%);
+    border-radius: 50%;
+    box-shadow: 0 1px 0 rgb(255 236 175 / 68%);
+    content: "";
+  }
+}
+
+.mail-open {
+  position: absolute;
+  z-index: 6;
+  inset: 0 0 -53px;
+  display: grid;
+  place-items: end center;
+  width: 100%;
+  padding: 0 0 3px;
+  border: 0;
+  border-radius: 6px;
+  color: #435e49;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.is-open .mail-open {
+  visibility: hidden;
+}
+.mail-envelope:has(.mail-open:hover) .mail-seal {
+  filter: brightness(1.08);
+}
+.mail-envelope:has(.mail-open:active) .mail-seal {
+  transform: translate(-50%, -50%) rotate(-9deg) scale(0.95);
+}
+
+.mail-heading {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: clamp(12px, 3cqw, 22px);
+
+  h4 {
+    margin: 0;
+    padding-inline: 44px;
+    color: #385542;
+    font: 700 clamp(22px, 5.3cqw, 31px) / 1.35 "STKaiti", "KaiTi", serif;
+    text-align: center;
+  }
+}
+
+.mail-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #ccd4bf;
+  border-radius: 50%;
+  color: #49634e;
+  background: #fffdf6;
+  font-size: 23px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mail-form,
+.mail-field-grid {
+  display: grid;
+  gap: 10px;
+}
+.mail-field-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mail-field {
+  display: grid;
+  grid-template-columns: 2.25em minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  color: #465d4c;
+  font-size: 14px;
+  font-weight: 600;
+
+  :deep(.el-input__wrapper) {
+    min-height: 44px;
+    border-radius: 8px;
+    background: rgb(255 255 250 / 94%);
+    box-shadow: 0 0 0 1px #c9d2bf inset;
+  }
+
+  :deep(.el-input__wrapper.is-focus) {
+    box-shadow: 0 0 0 2px #78947b inset;
+  }
+  :deep(.el-input__inner) {
+    color: #374f40;
+    font-size: 16px;
+  }
+  :deep(.el-input__inner::placeholder) {
+    color: #6c796e;
+  }
+}
+
+.mail-actions {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  text-align: center;
+
+  small {
+    color: #596d5e;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
+
+.mail-submit {
+  min-height: 44px;
+  padding: 0 23px;
+  border: 1px solid #4e6c54;
+  border-radius: 8px;
+  color: #fffdf7;
+  background: linear-gradient(135deg, #63866b, #49674f);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background: #405f46;
+  }
+}
+
+.mail-strip {
+  display: block;
+  width: 100%;
+  height: clamp(19px, 7cqw, 35px);
+  margin: 14px auto 0;
+  object-fit: contain;
+}
+
+.mail-status {
+  display: block;
+  min-height: 40px;
+  margin-inline: auto;
+  padding: 0 5px;
+  border: 0;
+  color: #486750;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+@container (max-width: 430px) {
+  .mail-heading h4 {
+    padding-inline: 0 44px;
+    text-align: start;
+  }
+  .mail-field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .friend-mail,
+  .friend-mail.is-open,
+  .mail-drawer,
+  .mail-paper,
+  .mail-flap,
+  .mail-seal {
+    transition: none;
   }
 }
 </style>
